@@ -1,0 +1,29 @@
+# Repozitář obsahuje jen firmware, knihovnu, dokumentaci a nástroje.
+# Návrh DPS (.brd/.sch, Gerber), zálohy flash a ostatní soubory v této složce
+# se NEnahrávají.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/LICENSE
+!/Biotelemetrie_FW/
+!/Biotelemetrie_Obnova/
+!/libraries/
+!/docs/
+!/tools/
+!/web/
+
+# nikdy výrobní podklady desky
+*.brd
+*.sch
+*.gbr
+*.GBR
+*.gb?
+*.gt?
+*.drl
+*.zip
+
+# lokální / vygenerované soubory obnovy (WiFi hesla, ID buildu)
+wifi_secrets.h
+obnova_id.h
+.DS_Store

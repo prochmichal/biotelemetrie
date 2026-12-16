@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obnova desky Biotelemetrie</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root { --fg:#1b1f24; --muted:#5b6470; --line:#d9dee4; --accent:#0a6ebd; --bg:#fff; --card:#f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6e8eb; --muted:#9aa4af; --line:#2f363d; --accent:#4aa3ff; --bg:#0f1317; --card:#171c21; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  h2 { font-size: 19px; margin: 36px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  code { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 14px; }
+  .install { margin: 16px 0 6px; }
+  esp-web-install-button button[slot="activate"] {
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+    font: 600 17px system-ui, sans-serif; padding: 12px 22px; cursor: pointer;
+  }
+  .note { color: var(--muted); font-size: 14px; }
+  a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Obnova desky Biotelemetrie</h1>
+  <p class="sub">Vrácení demonstračního programu na výukovou desku. <span id="ver"></span></p>
+
+  <h2>1. Bez počítače: podrž BOOT 10 sekund</h2>
+  <div class="card">
+    Pokud na desce běží demo nebo program s <code>#include &lt;Biotelemetrie.h&gt;</code>,
+    stačí podržet tlačítko <b>BOOT</b> na 10 sekund. Deska zavibruje, po puštění tlačítka
+    se připojí k WiFi a stáhne nejnovější demo. Průběh ukazuje na displeji.
+    <p class="note">Když deska WiFi nezná, vytvoří vlastní síť <code>Biotelemetrie-XXXX</code>.
+    Připoj se k ní mobilem a na stránce 192.168.4.1 vyber síť a zadej heslo.</p>
+  </div>
+
+  <h2>2. Úplná obnova přes USB</h2>
+  <div class="card">
+    Funguje vždy, i když je na desce cokoli. Nahraje nejnovější demo i záchranný firmware.
+    <ol>
+      <li>Otevři tuhle stránku v <b>Chrome</b> nebo <b>Edge</b> na počítači.</li>
+      <li>Připoj desku USB kabelem a zavři Arduino IDE (nesmí držet sériový port).</li>
+      <li>Klikni na tlačítko a vyber port desky (CP2102 / USB to UART).</li>
+    </ol>
+    <div class="install">
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate">Obnovit desku</button>
+        <span slot="unsupported">Tenhle prohlížeč neumí přístup k USB. Použij Chrome nebo Edge na počítači.</span>
+        <span slot="not-allowed">Stránka musí běžet přes HTTPS.</span>
+      </esp-web-install-button>
+    </div>
+    <p class="note">Na dotaz „Erase device“ odpověz <b>ne</b>: deska si pak pamatuje WiFi a kalibrace.
+    Když se deska nepřipojí, podrž při kliknutí tlačítko BOOT.</p>
+  </div>
+
+  <h2>3. Pro studenty: vlastní program</h2>
+  <div class="card">
+    <ol>
+      <li>Stáhni knihovnu <a href="Biotelemetrie.zip">Biotelemetrie.zip</a>.</li>
+      <li>Arduino IDE: <i>Sketch → Include Library → Add .ZIP Library…</i></li>
+      <li>Deska <i>ESP32 Dev Module</i>, první řádek programu: <code>#include &lt;Biotelemetrie.h&gt;</code></li>
+      <li>Šablona: <i>File → Examples → Biotelemetrie → Start</i></li>
+    </ol>
+    <p class="note">Díky knihovně jde deska kdykoli vrátit do dema podržením BOOT 10 s.
+    Knihovna navíc pojmenovává piny desky (<code>PIN_BTN1</code>, <code>PIN_BUZZER</code>, <code>PIN_LED</code>…).</p>
+  </div>
+
+  <h2>Rozložení paměti</h2>
+  <table>
+    <tr><th>Adresa</th><th>Obsah</th><th>Přepisuje Arduino IDE?</th></tr>
+    <tr><td>0x1000</td><td>bootloader</td><td>ano</td></tr>
+    <tr><td>0x8000</td><td>tabulka oddílů</td><td>ano (obnova ji umí opravit)</td></tr>
+    <tr><td>0x10000</td><td>demo / studentský program (až 2,5 MB)</td><td>ano</td></tr>
+    <tr><td>0x290000</td><td>záchranný firmware „obnova“</td><td><b>ne</b></td></tr>
+  </table>
+</main>
+<script>
+  fetch("manifest.json").then(r => r.json()).then(m => {
+    document.getElementById("ver").textContent = "Aktuální demo: verze " + m.version + ".";
+  }).catch(() => {});
+</script>
+</body>
+</html>

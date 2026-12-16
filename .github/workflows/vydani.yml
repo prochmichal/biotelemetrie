@@ -1,0 +1,92 @@
+# Build dema a záchranného firmwaru, vydání na GitHubu a webová obnova na GitHub Pages.
+# Spouští se značkou verze:  git tag v2.1 && git push origin v2.1
+# (nebo ručně v záložce Actions -> "Vydání dema" -> Run workflow)
+name: Vydání dema
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: vydani
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: ESP32 core a knihovny
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.2.0
+          arduino-cli lib install "U8g2@2.36.19" "Adafruit NeoPixel@1.15.1"
+
+      # Seznam WiFi napevno ze secretu OBNOVA_WIFI (řádky NAZEV;HESLO) a ID obnovy.
+      # ID se změní se zdrojáky obnovy nebo seznamem WiFi -> desky si obnovu samy aktualizují.
+      - name: WiFi a ID záchranného firmwaru
+        env:
+          OBNOVA_WIFI: ${{ secrets.OBNOVA_WIFI }}
+        run: |
+          python3 tools/wifi_secrets.py > Biotelemetrie_Obnova/wifi_secrets.h
+          ID=$(cat Biotelemetrie_Obnova/*.ino Biotelemetrie_Obnova/partitions.csv Biotelemetrie_Obnova/wifi_secrets.h \
+                   libraries/Biotelemetrie/src/* .github/workflows/vydani.yml | sha256sum | cut -c1-12)
+          echo "#define OBNOVA_ID \"$ID\"" > Biotelemetrie_Obnova/obnova_id.h
+          echo "$ID" > obnova_id.txt
+          echo "ID obnovy: $ID"
+
+      - name: Build dema
+        run: >
+          arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=huge_app
+          --library libraries/Biotelemetrie --build-path build/demo Biotelemetrie_FW
+
+      - name: Build záchranného firmwaru
+        run: >
+          arduino-cli compile --fqbn esp32:esp32:esp32
+          --library libraries/Biotelemetrie --build-path build/obnova Biotelemetrie_Obnova
+
+      - name: Sestavení obrazů
+        run: |
+          VERZE="${GITHUB_REF_NAME}"
+          [ "${GITHUB_REF_TYPE}" = "tag" ] || VERZE="dev-${GITHUB_SHA::7}"
+          python3 tools/sestav_obrazy.py build/demo build/obnova dist "$VERZE"
+          cp obnova_id.txt dist/
+          (cd libraries && zip -qr ../dist/web/Biotelemetrie.zip Biotelemetrie)
+          cp dist/web/Biotelemetrie.zip dist/
+
+      - name: Vydání na GitHubu
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/biotelemetrie_demo.bin
+            dist/version.txt
+            dist/biotelemetrie_obnova.bin
+            dist/obnova_id.txt
+            dist/biotelemetrie_cela_deska.bin
+            dist/Biotelemetrie.zip
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/web
+
+  web:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.nasazeni.outputs.page_url }}
+    steps:
+      - id: nasazeni
+        uses: actions/deploy-pages@v4
