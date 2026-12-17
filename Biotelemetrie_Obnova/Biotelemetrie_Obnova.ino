@@ -46,7 +46,7 @@
 #define OBNOVA_ID "local"  // lokální build se sám neaktualizuje
 #endif
 
-#define OBNOVA_VERSION "1.1"
+#define OBNOVA_VERSION "1.2"
 #define DEFAULT_URL    "https://github.com/prochmichal/biotelemetrie/releases/latest/download/"
 #define DEMO_FILE      "biotelemetrie_demo.bin"
 #define VER_FILE       "version.txt"
@@ -66,6 +66,20 @@ extern "C" bool verifyRollbackLater() { return true; }
 // Sada kořenových certifikátů zabudovaná v ESP-IDF (pro HTTPS na GitHub)
 extern const uint8_t crt_bundle_start[] asm("_binary_x509_crt_bundle_start");
 extern const uint8_t crt_bundle_end[] asm("_binary_x509_crt_bundle_end");
+
+// Jádro 3.2.0: NetworkClientSecure::stop() vynuluje kontext TLS i s odkazem
+// na sadu certifikátů. Druhé spojení (GitHub přesměruje stahování na
+// release-assets.githubusercontent.com) pak skončí chybou "No CA Chain"
+// a HTTPClient hlásí "connection refused". Sada se proto připojí znovu
+// před každým spojením.
+class TlsKlient : public NetworkClientSecure {
+public:
+  using NetworkClientSecure::connect;
+  int connect(const char *host, uint16_t port, int32_t timeout) override {
+    attach_ssl_certificate_bundle(sslclient.get(), true);
+    return NetworkClientSecure::connect(host, port, timeout);
+  }
+};
 
 struct Sit { const char *ssid; const char *pass; };
 static const Sit SITE_NAPEVNO[] = {
@@ -447,7 +461,7 @@ bool httpZacni(HTTPClient &http, NetworkClientSecure &tls, NetworkClient &tcp, c
 }
 
 String stahniText(const String &url) {
-  NetworkClientSecure tls;
+  TlsKlient tls;
   NetworkClient tcp;
   HTTPClient http;
   String v;
@@ -480,7 +494,7 @@ void kresliPrubeh(const String &titulek, uint32_t hotovo, uint32_t celkem) {
 
 // Stáhne obraz aplikace z url do app0 a nastaví ho jako spouštěný.
 bool stahniDoApp0(const String &url, const String &titulek, String &chyba) {
-  NetworkClientSecure tls;
+  TlsKlient tls;
   NetworkClient tcp;
   HTTPClient http;
   if (!httpZacni(http, tls, tcp, url)) { chyba = "špatná adresa"; return false; }
