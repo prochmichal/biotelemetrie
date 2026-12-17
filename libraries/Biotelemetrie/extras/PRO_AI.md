@@ -1,6 +1,6 @@
 # Deska Biotelemetrie – popis pro AI asistenta
 
-> **Pro studenty:** zkopíruj celý tento text do AI (ChatGPT, Claude, Copilot…) a pod něj napiš svou
+> **Pro studenty:** zkopíruj celý tento text do AI (ChatGPT, Copilot, Gemini…) a pod něj napiš svou
 > otázku – co ti má vysvětlit, s čím poradit nebo co zkontrolovat. AI pak zná tuhle desku. Co napíše,
 > si ale vždy přečti, pochop a ověř na desce: AI je pomocník, ne autor tvého programu.
 
