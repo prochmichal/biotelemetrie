@@ -6,8 +6,11 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | Potřebuju… | Kde |
 |---|---|
 | vrátit na desku demo | podržet **BOOT 10 s**, nebo [webová obnova desky](https://prochmichal.github.io/biotelemetrie/) |
-| napsat vlastní program | knihovna [Biotelemetrie.zip](https://github.com/prochmichal/biotelemetrie/releases/latest/download/Biotelemetrie.zip) |
-| pochopit zapojení desky | [`docs/`](docs/) |
+| naučit se programovat desku | [kurz: 20 lekcí od LED po vlastní demo](libraries/Biotelemetrie/examples/Lekce/README.md) |
+| napsat vlastní program | knihovna [Biotelemetrie.zip](https://github.com/prochmichal/biotelemetrie/releases/latest/download/Biotelemetrie.zip) + [oficiální knihovny](#potřebné-knihovny) |
+| programovat s pomocí AI | [popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md) |
+| pochopit zapojení desky | [popis desky, pinů a propojek](docs/README.md) |
+| schéma zapojení vývojové desky | [biotelemetrie-schema.pdf](docs/schema/biotelemetrie-schema.pdf) |
 | podívat se do kódu dema | [`Biotelemetrie_FW/`](Biotelemetrie_FW/) |
 
 ## Pro studenty: vlastní program
@@ -51,6 +54,64 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | BOOT (na DevKitu) | `BOOT` | tlačítko BOOT |
 
    Starší názvy `PIN_BTN1`, `PIN_BUZZER`, `PIN_PPG`… fungují dál.
+
+### Potřebné knihovny
+
+Na displej, 5 RGB LED a akcelerometr se používají **běžné oficiální knihovny, které zná každá AI**.
+Nejsou naše – patří jejich autorům a mají vlastní licence. Jednou je nainstaluj přes
+*Sketch → Include Library → Manage Libraries…* (vyhledej podle názvu; u MPU6050 potvrď
+„Install all“, doinstaluje i Adafruit Unified Sensor a Adafruit BusIO):
+
+| Knihovna (název ve Správci knihoven) | Autor | Zdroj |
+|---|---|---|
+| **U8g2** | Oliver Kraus | [github.com/olikraus/u8g2](https://github.com/olikraus/u8g2) |
+| **Adafruit NeoPixel** | Adafruit | [github.com/adafruit/Adafruit_NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) |
+| **Adafruit MPU6050** | Adafruit | [github.com/adafruit/Adafruit_MPU6050](https://github.com/adafruit/Adafruit_MPU6050) |
+| Adafruit Unified Sensor, Adafruit BusIO (závislosti MPU6050) | Adafruit | [Adafruit_Sensor](https://github.com/adafruit/Adafruit_Sensor), [Adafruit_BusIO](https://github.com/adafruit/Adafruit_BusIO) |
+| ESP32 pro Arduino (*Boards Manager*, „esp32“ od Espressif, verze 3.x) | Espressif | [github.com/espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) |
+
+Jak se používají na této desce:
+
+| Část desky | Knihovna | V programu |
+|---|---|---|
+| OLED 128×64 (SH1106) | **U8g2** | `U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);` písmo s češtinou `u8g2_font_6x12_te` |
+| 5× RGB LED | **Adafruit NeoPixel** | `Adafruit_NeoPixel pixels(5, WS2812, NEO_GRB + NEO_KHZ800);` |
+| MPU6050 | **Adafruit MPU6050** | `mpu.getEvent(&a, &g, &t);` a pak `osyDesky(x, y, z);` – modul je na desce otočený |
+
+Knihovna Biotelemetrie přidává jen to, co je pro desku zvláštní: názvy pinů, návrat do dema,
+heslo ke školní WiFi, převod os MPU6050 (`osyDesky`, `naklonX`, `naklonY`) a tep z PPG (`ppg.tep()`).
+Příklady: *File → Examples → Biotelemetrie* (Displej, Ledky, Naklon, Tep, VseNaDesce, SkolniWifi).
+
+### Kurz: 20 lekcí
+
+[Kurz programování desky](libraries/Biotelemetrie/examples/Lekce/README.md) vede od rozsvícení LED
+přes displej, akcelerometr, tep a EKG až k WiFi, hře a vlastnímu demu s menu. Každá lekce má
+motivační zadání, postup po krocích a úkoly; programy jsou v Arduino IDE v
+*Soubor → Příklady → Biotelemetrie → Lekce*.
+
+### Programování s AI
+
+Do AI (ChatGPT, Claude, Copilot…) nejdřív vlož **[popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md)**
+a pod něj napiš, co má program dělat. AI pak zná piny, displej, LED, otočený akcelerometr
+i školní WiFi a napíše kód, který na desce rovnou funguje.
+
+### Školní WiFi: stačí napsat `heslo`
+
+Heslo ke školní WiFi nemusíš znát ani opisovat. V knihovně je pod jménem `heslo`
+a název sítě pod jménem `sit`. Deska si je bere ze své paměti (uložila se do ní při nahrání
+vydání), v knihovně ani na GitHubu nejsou. Příklad *File → Examples → Biotelemetrie → SkolniWifi*.
+
+```cpp
+#include <Biotelemetrie.h>
+#include <WiFi.h>
+
+void setup() {
+  pripojWifi();                 // připojí se ke školní WiFi
+  // nebo ručně:  WiFi.begin(sit, heslo);
+}
+```
+
+Ve vlastním programu proto nepojmenovávej proměnné `heslo` ani `sit`.
 
 ## Návrat do dema: BOOT 10 sekund
 

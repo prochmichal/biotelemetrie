@@ -13,8 +13,16 @@ void setup() {
   Serial.println("Ahoj! Tady běží můj program.");
 }
 
+bool btn1Minule = false, btn2Minule = false;
+
 void loop() {
-  if (digitalRead(BTN1) == LOW) tone(PiezoBuzz, 880, 80);   // horní tlačítko pípne
-  if (digitalRead(BTN2) == LOW) tone(PiezoBuzz, 440, 80);   // dolní tlačítko pípne níž
+  bool btn1 = digitalRead(BTN1) == LOW;          // stisk = LOW
+  bool btn2 = digitalRead(BTN2) == LOW;
+  // pípnout jen v okamžiku stisku: tóny s délkou se řadí do fronty, při volání v každém
+  // průchodu loop() by se nahromadily a pípalo by se ještě dlouho po puštění tlačítka
+  if (btn1 && !btn1Minule) tone(PiezoBuzz, 880, 80);   // horní tlačítko pípne
+  if (btn2 && !btn2Minule) tone(PiezoBuzz, 440, 80);   // dolní tlačítko pípne níž
+  btn1Minule = btn1;
+  btn2Minule = btn2;
   delay(20);
 }

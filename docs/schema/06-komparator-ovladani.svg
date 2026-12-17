@@ -1,0 +1,408 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 990" width="1400" height="990" font-family="Helvetica, Arial, sans-serif">
+<title>Komparátor, tlačítka, vibrace, piezo a LED</title>
+<rect width="1400" height="990" fill="#ffffff"/>
+<rect x="0" y="0" width="1400" height="58" fill="#6d3fc0"/>
+<text x="28" y="38" font-size="25" font-weight="bold" fill="#fff">Komparátor, tlačítka, vibrace, piezo a LED</text>
+<text x="1372" y="25" font-size="13" text-anchor="end" fill="#fff" fill-opacity="0.9">Biotelemetrie – výuková deska (shield pro ESP32 DevKit V1)</text>
+<text x="1372" y="44" font-size="13" text-anchor="end" fill="#fff" fill-opacity="0.9">IC4C, SV10, ovládací prvky · list 6/7</text>
+<text x="28" y="976" font-size="11" fill="#5b6470">Schéma překreslené pro výuku. Všechna práva vyhrazena, jen pro studijní účely.</text>
+<rect x="25.0" y="92.0" width="725.0" height="400.0" rx="10" fill="#f0eaff" fill-opacity="0.55" stroke="#6d3fc0" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="37.0" y="81.0" width="224.4" height="22.0" rx="11" fill="#6d3fc0" stroke="#6d3fc0" stroke-width="1"/>
+<text x="149.2" y="96.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">Komparátor IC4C s prahem z DAC</text>
+<rect x="770.0" y="92.0" width="320.0" height="400.0" rx="10" fill="#e3f6ee" fill-opacity="0.55" stroke="#0f7a55" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="782.0" y="81.0" width="123.4" height="22.0" rx="11" fill="#0f7a55" stroke="#0f7a55" stroke-width="1"/>
+<text x="843.7" y="96.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">Vibrační motorek</text>
+<rect x="1110.0" y="92.0" width="260.0" height="190.0" rx="10" fill="#e3f6ee" fill-opacity="0.55" stroke="#0f7a55" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1122.0" y="81.0" width="51.5" height="22.0" rx="11" fill="#0f7a55" stroke="#0f7a55" stroke-width="1"/>
+<text x="1147.8" y="96.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">Piezo</text>
+<rect x="1110.0" y="300.0" width="260.0" height="192.0" rx="10" fill="#f1f3f5" fill-opacity="0.55" stroke="#4b5563" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1122.0" y="289.0" width="85.6" height="22.0" rx="11" fill="#4b5563" stroke="#4b5563" stroke-width="1"/>
+<text x="1164.8" y="304.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">Na DevKitu</text>
+<rect x="25.0" y="515.0" width="1345.0" height="200.0" rx="10" fill="#e3f6ee" fill-opacity="0.55" stroke="#0f7a55" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="37.0" y="504.0" width="158.8" height="22.0" rx="11" fill="#0f7a55" stroke="#0f7a55" stroke-width="1"/>
+<text x="116.4" y="519.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">Tlačítka (stisk = LOW)</text>
+<rect x="25.0" y="740.0" width="1345.0" height="220.0" rx="10" fill="#e3f6ee" fill-opacity="0.55" stroke="#0f7a55" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="37.0" y="729.0" width="320.4" height="22.0" rx="11" fill="#0f7a55" stroke="#0f7a55" stroke-width="1"/>
+<text x="197.2" y="744.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#fff">5× RGB LED WS2812B (řetězec na jednom drátu)</text>
+<polyline points="160.0,220.0 160.0,190.0 130.0,190.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,220.0 220.0,190.0 250.0,190.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190.0,280.0 190.0,280.0 420.0,280.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="420.0,320.0 390.0,320.0 390.0,430.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="250.0,380.0 270.0,380.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="330.0,380.0 390.0,380.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="390.0,430.0 420.0,430.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="510.0,300.0 540.0,300.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="480.0,430.0 540.0,430.0 540.0,300.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="600.0,130.0 600.0,140.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="600.0,180.0 600.0,200.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="600.0,260.0 600.0,300.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="540.0,300.0 630.0,300.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="940.0,135.0 940.0,160.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="940.0,145.0 1005.0,145.0 1005.0,180.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="940.0,220.0 940.0,260.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="940.0,240.0 1005.0,240.0 1005.0,220.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="860.0,300.0 900.0,300.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1230.0,150.0 1260.0,150.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,640.0 370.0,640.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.0,620.0 230.0,640.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="580.0,640.0 790.0,640.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="650.0,620.0 650.0,640.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,785.0 1230.0,785.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245.0,810.0 245.0,785.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="465.0,810.0 465.0,785.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="685.0,810.0 685.0,785.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="905.0,810.0 905.0,785.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1125.0,810.0 1125.0,785.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="310.0,862.0 400.0,862.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="530.0,862.0 620.0,862.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="750.0,862.0 840.0,862.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="970.0,862.0 1060.0,862.0" fill="none" stroke="#1b1e23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="146.0" y="237.0" width="88.0" height="26.0" rx="5" fill="#f4f4f4" stroke="#1b1e23" stroke-width="1.6"/>
+<polyline points="160.0,243.0 160.0,220.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190.0,257.0 190.0,280.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,243.0 220.0,220.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="160.0" cy="250.0" r="4.2" fill="#fff" stroke="#1b1e23" stroke-width="1.5"/>
+<text x="168.0" y="246.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">1</text>
+<circle cx="190.0" cy="250.0" r="4.2" fill="#fff" stroke="#1b1e23" stroke-width="1.5"/>
+<text x="198.0" y="262.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">2</text>
+<circle cx="220.0" cy="250.0" r="4.2" fill="#fff" stroke="#1b1e23" stroke-width="1.5"/>
+<text x="228.0" y="246.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">3</text>
+<polyline points="420.0,280.0 430.0,280.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="420.0,320.0 430.0,320.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="500.0,300.0 510.0,300.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="430.0,260.0 430.0,340.0 500.0,300.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<text x="440.0" y="285.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#1b1e23">−</text>
+<text x="440.0" y="325.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#1b1e23">+</text>
+<text x="458.0" y="304.5" font-size="11" text-anchor="middle" font-weight="bold" fill="#1b1e23">IC4C</text>
+<polyline points="270.0,380.0 285.0,380.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="315.0,380.0 330.0,380.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="285.0,374.0 315.0,374.0 315.0,386.0 285.0,386.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="420.0,430.0 435.0,430.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="465.0,430.0 480.0,430.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="435.0,424.0 465.0,424.0 465.0,436.0 435.0,436.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="600.0,130.0 600.0,120.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="589.0,120.0 611.0,120.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="600.0,140.0 600.0,153.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="600.0,167.0 600.0,180.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="609.0,153.0 591.0,153.0 600.0,167.0" fill="#ef4444" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="609.0,167.0 591.0,167.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="611.0,156.0 620.0,163.0" fill="none" stroke="#1b1e23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620.0,163.0 614.1,161.7 617.3,157.6" fill="#1b1e23" stroke="#1b1e23" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="611.0,163.0 620.0,170.0" fill="none" stroke="#1b1e23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="620.0,170.0 614.1,168.7 617.3,164.6" fill="#1b1e23" stroke="#1b1e23" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="600.0,200.0 600.0,215.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="600.0,245.0 600.0,260.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="606.0,215.0 606.0,245.0 594.0,245.0 594.0,215.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="940.0,135.0 940.0,125.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="929.0,125.0 951.0,125.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="940.0,160.0 940.0,172.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="940.0,208.0 940.0,220.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="940.0" cy="190.0" r="18" fill="#fff" stroke="#1b1e23" stroke-width="2"/>
+<text x="940.0" y="196.0" font-size="17" text-anchor="middle" font-weight="bold" fill="#1b1e23">M</text>
+<polyline points="1005.0,220.0 1005.0,207.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1005.0,193.0 1005.0,180.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="996.0,207.0 1014.0,207.0 1005.0,193.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="996.0,193.0 1014.0,193.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="900.0,300.0 922.0,300.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="922.0,284.0 922.0,316.0" fill="none" stroke="#1b1e23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="930.0,280.0 930.0,290.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="930.0,295.0 930.0,305.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="930.0,310.0 930.0,320.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="930.0,285.0 940.0,285.0 940.0,260.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="930.0,315.0 940.0,315.0 940.0,340.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="930.0,300.0 940.0,300.0 940.0,315.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="930.0,300.0 937.0,296.0 937.0,304.0" fill="#1b1e23" stroke="#1b1e23" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="940.0,340.0 940.0,350.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="928.0,350.0 952.0,350.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="933.0,355.0 947.0,355.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="937.5,360.0 942.5,360.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="875.0,300.0 875.0,315.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="875.0,345.0 875.0,360.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="881.0,315.0 881.0,345.0 869.0,345.0 869.0,315.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="875.0,360.0 875.0,370.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="863.0,370.0 887.0,370.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="868.0,375.0 882.0,375.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="872.5,380.0 877.5,380.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1260.0,150.0 1260.0,170.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1260.0,190.0 1260.0,210.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1246.0,170.0 1274.0,170.0" fill="none" stroke="#1b1e23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1246.0,190.0 1274.0,190.0" fill="none" stroke="#1b1e23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1250.0" y="174.0" width="20.0" height="12.0" rx="1" fill="#fff" stroke="#1b1e23" stroke-width="1.8"/>
+<polyline points="1260.0,210.0 1260.0,220.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1248.0,220.0 1272.0,220.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1253.0,225.0 1267.0,225.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1257.5,230.0 1262.5,230.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.0,560.0 230.0,550.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="219.0,550.0 241.0,550.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.0,560.0 230.0,575.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.0,605.0 230.0,620.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="236.0,575.0 236.0,605.0 224.0,605.0 224.0,575.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="290.0,640.0 290.0,656.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,664.0 290.0,680.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="302.0,656.0 278.0,656.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="302.0,664.0 278.0,664.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="290.0,680.0 290.0,690.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="278.0,690.0 302.0,690.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="283.0,695.0 297.0,695.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="287.5,700.0 292.5,700.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370.0,640.0 370.0,658.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370.0,682.0 370.0,700.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="370.0" cy="658.0" r="3" fill="#1b1e23" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="370.0" cy="682.0" r="3" fill="#1b1e23" stroke="#1b1e23" stroke-width="1"/>
+<polyline points="356.0,656.0 356.0,684.0" fill="none" stroke="#1b1e23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="356.0,670.0 344.0,670.0" fill="none" stroke="#1b1e23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="344.0,662.0 344.0,678.0" fill="none" stroke="#1b1e23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370.0,700.0 370.0,710.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="358.0,710.0 382.0,710.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="363.0,715.0 377.0,715.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="367.5,720.0 372.5,720.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="650.0,560.0 650.0,550.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="639.0,550.0 661.0,550.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="650.0,560.0 650.0,575.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="650.0,605.0 650.0,620.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="656.0,575.0 656.0,605.0 644.0,605.0 644.0,575.0" fill="#fff" stroke="#1b1e23" stroke-width="2.0" stroke-linejoin="round"/>
+<polyline points="710.0,640.0 710.0,656.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="710.0,664.0 710.0,680.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="722.0,656.0 698.0,656.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="722.0,664.0 698.0,664.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="710.0,680.0 710.0,690.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="698.0,690.0 722.0,690.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="703.0,695.0 717.0,695.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="707.5,700.0 712.5,700.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790.0,640.0 790.0,658.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790.0,682.0 790.0,700.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="790.0" cy="658.0" r="3" fill="#1b1e23" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="790.0" cy="682.0" r="3" fill="#1b1e23" stroke="#1b1e23" stroke-width="1"/>
+<polyline points="776.0,656.0 776.0,684.0" fill="none" stroke="#1b1e23" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="776.0,670.0 764.0,670.0" fill="none" stroke="#1b1e23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="764.0,662.0 764.0,678.0" fill="none" stroke="#1b1e23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790.0,700.0 790.0,710.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="778.0,710.0 802.0,710.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="783.0,715.0 797.0,715.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="787.5,720.0 792.5,720.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.0,785.0 160.0,775.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="149.0,775.0 171.0,775.0" fill="none" stroke="#1b1e23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200.0" y="830.0" width="90.0" height="64.0" rx="6" fill="#fff" stroke="#1b1e23" stroke-width="2"/>
+<circle cx="230.0" cy="852.0" r="5" fill="#ef4444" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="245.0" cy="852.0" r="5" fill="#22c55e" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="260.0" cy="852.0" r="5" fill="#3b82f6" stroke="#1b1e23" stroke-width="1"/>
+<text x="245.0" y="875.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">LED1</text>
+<text x="245.0" y="888.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5b6470">WS2812B</text>
+<polyline points="180.0,862.0 200.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="290.0,862.0 310.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245.0,810.0 245.0,830.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245.0,894.0 245.0,914.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="245.0,914.0 245.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="233.0,924.0 257.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="238.0,929.0 252.0,929.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="242.5,934.0 247.5,934.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="350.0,785.0 350.0,801.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="350.0,809.0 350.0,825.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.0,801.0 338.0,801.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="362.0,809.0 338.0,809.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="350.0,825.0 350.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="338.0,835.0 362.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="343.0,840.0 357.0,840.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="347.5,845.0 352.5,845.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="420.0" y="830.0" width="90.0" height="64.0" rx="6" fill="#fff" stroke="#1b1e23" stroke-width="2"/>
+<circle cx="450.0" cy="852.0" r="5" fill="#ef4444" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="465.0" cy="852.0" r="5" fill="#22c55e" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="480.0" cy="852.0" r="5" fill="#3b82f6" stroke="#1b1e23" stroke-width="1"/>
+<text x="465.0" y="875.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">LED2</text>
+<text x="465.0" y="888.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5b6470">WS2812B</text>
+<polyline points="400.0,862.0 420.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="510.0,862.0 530.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="465.0,810.0 465.0,830.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="465.0,894.0 465.0,914.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="465.0,914.0 465.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="453.0,924.0 477.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="458.0,929.0 472.0,929.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="462.5,934.0 467.5,934.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="570.0,785.0 570.0,801.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="570.0,809.0 570.0,825.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="582.0,801.0 558.0,801.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="582.0,809.0 558.0,809.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="570.0,825.0 570.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="558.0,835.0 582.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="563.0,840.0 577.0,840.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="567.5,845.0 572.5,845.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="640.0" y="830.0" width="90.0" height="64.0" rx="6" fill="#fff" stroke="#1b1e23" stroke-width="2"/>
+<circle cx="670.0" cy="852.0" r="5" fill="#ef4444" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="685.0" cy="852.0" r="5" fill="#22c55e" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="700.0" cy="852.0" r="5" fill="#3b82f6" stroke="#1b1e23" stroke-width="1"/>
+<text x="685.0" y="875.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">LED3</text>
+<text x="685.0" y="888.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5b6470">WS2812B</text>
+<polyline points="620.0,862.0 640.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="730.0,862.0 750.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="685.0,810.0 685.0,830.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="685.0,894.0 685.0,914.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="685.0,914.0 685.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="673.0,924.0 697.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="678.0,929.0 692.0,929.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="682.5,934.0 687.5,934.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790.0,785.0 790.0,801.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790.0,809.0 790.0,825.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="802.0,801.0 778.0,801.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="802.0,809.0 778.0,809.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="790.0,825.0 790.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="778.0,835.0 802.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="783.0,840.0 797.0,840.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="787.5,845.0 792.5,845.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="860.0" y="830.0" width="90.0" height="64.0" rx="6" fill="#fff" stroke="#1b1e23" stroke-width="2"/>
+<circle cx="890.0" cy="852.0" r="5" fill="#ef4444" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="905.0" cy="852.0" r="5" fill="#22c55e" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="920.0" cy="852.0" r="5" fill="#3b82f6" stroke="#1b1e23" stroke-width="1"/>
+<text x="905.0" y="875.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">LED4</text>
+<text x="905.0" y="888.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5b6470">WS2812B</text>
+<polyline points="840.0,862.0 860.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="950.0,862.0 970.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="905.0,810.0 905.0,830.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="905.0,894.0 905.0,914.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="905.0,914.0 905.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="893.0,924.0 917.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="898.0,929.0 912.0,929.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="902.5,934.0 907.5,934.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1010.0,785.0 1010.0,801.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1010.0,809.0 1010.0,825.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1022.0,801.0 998.0,801.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="1022.0,809.0 998.0,809.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="1010.0,825.0 1010.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="998.0,835.0 1022.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1003.0,840.0 1017.0,840.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1007.5,845.0 1012.5,845.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1080.0" y="830.0" width="90.0" height="64.0" rx="6" fill="#fff" stroke="#1b1e23" stroke-width="2"/>
+<circle cx="1110.0" cy="852.0" r="5" fill="#ef4444" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="1125.0" cy="852.0" r="5" fill="#22c55e" stroke="#1b1e23" stroke-width="1"/>
+<circle cx="1140.0" cy="852.0" r="5" fill="#3b82f6" stroke="#1b1e23" stroke-width="1"/>
+<text x="1125.0" y="875.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">LED5</text>
+<text x="1125.0" y="888.0" font-size="9" text-anchor="middle" font-weight="normal" fill="#5b6470">WS2812B</text>
+<polyline points="1060.0,862.0 1080.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1170.0,862.0 1190.0,862.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1125.0,810.0 1125.0,830.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1125.0,894.0 1125.0,914.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1125.0,914.0 1125.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1113.0,924.0 1137.0,924.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1118.0,929.0 1132.0,929.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1122.5,934.0 1127.5,934.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1230.0,785.0 1230.0,801.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1230.0,809.0 1230.0,825.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1242.0,801.0 1218.0,801.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="1242.0,809.0 1218.0,809.0" fill="none" stroke="#1b1e23" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="1230.0,825.0 1230.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1218.0,835.0 1242.0,835.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1223.0,840.0 1237.0,840.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1227.5,845.0 1232.5,845.0" fill="none" stroke="#1b1e23" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="390.0" cy="380.0" r="4" fill="#1b1e23"/>
+<circle cx="540.0" cy="300.0" r="4" fill="#1b1e23"/>
+<circle cx="245.0" cy="785.0" r="4" fill="#1b1e23"/>
+<circle cx="940.0" cy="240.0" r="4" fill="#1b1e23"/>
+<circle cx="465.0" cy="785.0" r="4" fill="#1b1e23"/>
+<circle cx="685.0" cy="785.0" r="4" fill="#1b1e23"/>
+<circle cx="940.0" cy="145.0" r="4" fill="#1b1e23"/>
+<circle cx="905.0" cy="785.0" r="4" fill="#1b1e23"/>
+<circle cx="1125.0" cy="785.0" r="4" fill="#1b1e23"/>
+<circle cx="230.0" cy="640.0" r="4" fill="#1b1e23"/>
+<circle cx="190.0" cy="280.0" r="4" fill="#1b1e23"/>
+<circle cx="650.0" cy="640.0" r="4" fill="#1b1e23"/>
+<circle cx="600.0" cy="300.0" r="4" fill="#1b1e23"/>
+<text x="242.0" y="255.0" font-size="15" text-anchor="start" font-weight="bold" fill="#6d3fc0">SV10</text>
+<polygon points="130.0,180.0 92.5,180.0 83.5,190.0 92.5,200.0 130.0,200.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="103.8" y="194.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">PPG</text>
+<polygon points="250.0,180.0 351.9,180.0 360.9,190.0 351.9,200.0 250.0,200.0" fill="#e6efff" stroke="#1e5bb8" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="308.5" y="194.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#1e5bb8">BIO (EKG/EMG)</text>
+<text x="110.0" y="320.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">1–2: komparátor sleduje PPG</text>
+<text x="110.0" y="335.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">2–3: komparátor sleduje EKG/EMG</text>
+<polygon points="250.0,370.0 143.6,370.0 134.6,380.0 143.6,390.0 250.0,390.0" fill="#f0eaff" stroke="#6d3fc0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="189.3" y="384.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#6d3fc0">DAC_THR · IO25</text>
+<text x="300.0" y="353.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">R45</text>
+<text x="300.0" y="367.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1b1e23">10 kΩ</text>
+<text x="450.0" y="403.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">R47</text>
+<text x="450.0" y="417.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1b1e23">220 kΩ</text>
+<text x="600.0" y="114.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#a15c00">+3V3</text>
+<text x="627.0" y="157.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">D5</text>
+<text x="627.0" y="172.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">červená</text>
+<text x="613.0" y="227.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">R48</text>
+<text x="613.0" y="242.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">330 Ω</text>
+<polygon points="630.0,290.0 728.7,290.0 737.7,300.0 728.7,310.0 630.0,310.0" fill="#f0eaff" stroke="#6d3fc0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="686.8" y="304.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#6d3fc0">BIO_INT · IO35</text>
+<text x="40.0" y="455.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">Signál nad prahem → výstup BIO_INT = 0 (LOW) a svítí D5. Práh nastaví program přes DAC (IO25),</text>
+<text x="40.0" y="470.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">R47 přidá hysterezi (≈ 0,1 V), aby výstup při průchodu prahem nekmital.</text>
+<text x="940.0" y="119.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#a15c00">+3V3</text>
+<text x="915.0" y="187.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">BR1</text>
+<text x="915.0" y="202.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">motorek</text>
+<text x="1022.0" y="197.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">D6</text>
+<text x="1022.0" y="212.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">1N4148</text>
+<text x="951.0" y="297.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">Q1</text>
+<text x="951.0" y="312.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">BSS138</text>
+<polygon points="860.0,290.0 778.8,290.0 769.8,300.0 778.8,310.0 860.0,310.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="811.9" y="304.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">VIBRO · IO2</text>
+<text x="862.0" y="327.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">R50</text>
+<text x="862.0" y="342.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">1 MΩ</text>
+<text x="795.0" y="410.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">Q1 spíná motorek k zemi (PWM jde),</text>
+<text x="795.0" y="425.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">D6 pohltí napěťovou špičku motoru,</text>
+<text x="795.0" y="440.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">R50 drží Q1 vypnutý při startu.</text>
+<polygon points="1230.0,140.0 1130.1,140.0 1121.1,150.0 1130.1,160.0 1230.0,160.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1172.6" y="154.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">BUZZER · IO13</text>
+<text x="1281.0" y="177.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">P1</text>
+<text x="1281.0" y="192.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">piezo</text>
+<text x="1125.0" y="265.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">tón = PWM (ledcWriteTone)</text>
+<text x="1125.0" y="335.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">BOOT = IO0 (stisk = LOW)</text>
+<text x="1125.0" y="350.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">EN = reset</text>
+<text x="1125.0" y="365.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23"></text>
+<text x="1125.0" y="380.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">modrá LED DevKitu bývá</text>
+<text x="1125.0" y="395.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">také na IO2 (svítí</text>
+<text x="1125.0" y="410.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">při vibracích)</text>
+<text x="1125.0" y="425.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23"></text>
+<text x="1125.0" y="440.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">USB: napájení i nahrávání</text>
+<text x="230.0" y="544.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#a15c00">+3V3</text>
+<text x="217.0" y="587.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">R37</text>
+<text x="217.0" y="602.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">3,3 kΩ</text>
+<polygon points="160.0,630.0 77.9,630.0 68.9,640.0 77.9,650.0 160.0,650.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="111.4" y="644.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">BTN1 · IO16</text>
+<text x="272.0" y="657.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">C10</text>
+<text x="272.0" y="672.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">100 nF</text>
+<text x="383.0" y="667.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">D16</text>
+<text x="383.0" y="682.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">horní</text>
+<text x="650.0" y="544.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#a15c00">+3V3</text>
+<text x="637.0" y="587.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">R22</text>
+<text x="637.0" y="602.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">3,3 kΩ</text>
+<polygon points="580.0,630.0 497.9,630.0 488.9,640.0 497.9,650.0 580.0,650.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="531.4" y="644.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">BTN2 · IO17</text>
+<text x="692.0" y="657.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">C7</text>
+<text x="692.0" y="672.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">100 nF</text>
+<text x="803.0" y="667.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">D17</text>
+<text x="803.0" y="682.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">dolní</text>
+<text x="890.0" y="560.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">Pull-up rezistor drží vstup v H (3,3 V),</text>
+<text x="890.0" y="575.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">stisk ho spojí se zemí → L.</text>
+<text x="890.0" y="590.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">C s rezistorem tlumí zákmity kontaktů.</text>
+<text x="890.0" y="605.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23"></text>
+<text x="890.0" y="620.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">BTN1 = horní, BTN2 = dolní tlačítko</text>
+<text x="890.0" y="635.0" font-size="11" text-anchor="start" font-weight="normal" fill="#1b1e23">na levém okraji desky.</text>
+<text x="160.0" y="769.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#a15c00">+3V3</text>
+<polygon points="180.0,852.0 104.6,852.0 95.6,862.0 104.6,872.0 180.0,872.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="134.8" y="866.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">LED · IO27</text>
+<text x="196.0" y="857.0" font-size="9" text-anchor="end" font-weight="normal" fill="#5b6470">DI</text>
+<text x="294.0" y="857.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">DO</text>
+<text x="368.0" y="802.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">C9</text>
+<text x="368.0" y="817.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">100 nF</text>
+<text x="416.0" y="857.0" font-size="9" text-anchor="end" font-weight="normal" fill="#5b6470">DI</text>
+<text x="514.0" y="857.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">DO</text>
+<text x="588.0" y="802.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">C3</text>
+<text x="588.0" y="817.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">100 nF</text>
+<text x="636.0" y="857.0" font-size="9" text-anchor="end" font-weight="normal" fill="#5b6470">DI</text>
+<text x="734.0" y="857.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">DO</text>
+<text x="808.0" y="802.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">C6</text>
+<text x="808.0" y="817.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">100 nF</text>
+<text x="856.0" y="857.0" font-size="9" text-anchor="end" font-weight="normal" fill="#5b6470">DI</text>
+<text x="954.0" y="857.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">DO</text>
+<text x="1028.0" y="802.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">C21</text>
+<text x="1028.0" y="817.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">100 nF</text>
+<text x="1076.0" y="857.0" font-size="9" text-anchor="end" font-weight="normal" fill="#5b6470">DI</text>
+<text x="1174.0" y="857.0" font-size="9" text-anchor="start" font-weight="normal" fill="#5b6470">DO</text>
+<text x="1248.0" y="802.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">C22</text>
+<text x="1248.0" y="817.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">100 nF</text>
+<polyline points="1184.0,856.0 1196.0,868.0" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1184.0,868.0 1196.0,856.0" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1220.0" y="880.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">DO poslední LED</text>
+<text x="1220.0" y="895.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">zůstává volný</text>
+</svg>

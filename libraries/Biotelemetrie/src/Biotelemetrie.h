@@ -7,6 +7,16 @@
 //  podrž tlačítko BOOT 10 sekund -> deska přepne do "obnovy",
 //  připojí se k WiFi a stáhne z GitHubu nejnovější demo.
 //  (Funguje na pozadí, ve vlastním kódu nemusíš nic volat.)
+//
+//  Na displej, LED a akcelerometr používej standardní knihovny (zná je každá AI):
+//    U8g2 (displej SH1106), Adafruit NeoPixel (5 LED), Adafruit MPU6050.
+//  Tahle knihovna přidává jen to, co je pro desku zvláštní:
+//    názvy pinů podle popisků, návrat do dema (BOOT 10 s), heslo ke školní WiFi,
+//    osy MPU6050 v osách desky (osyDesky, naklonX, naklonY) a měření tepu (ppg.tep()).
+//  Popis desky pro AI: extras/PRO_AI.md
+//  Školní WiFi:   pripojWifi();            nebo   WiFi.begin(sit, heslo);
+//  heslo = heslo ke školní WiFi, sit = její název. Obojí je uložené v paměti
+//  desky (při nahrání vydání), v knihovně ani na GitHubu není.
 // =====================================================================
 #pragma once
 #include <Arduino.h>
@@ -99,7 +109,39 @@ constexpr uint8_t D2 = 2, D4 = 4, D5 = 5, D12 = 12, D13 = 13, D14 = 14, D15 = 15
                   D26 = 26, D27 = 27, D32 = 32, D33 = 33, D34 = 34, D35 = 35, D36 = 36, D39 = 39;
 #endif
 
+// ---------------- Školní WiFi ----------------
+// heslo a sit se čtou z paměti desky, kam je uložil nahrávací nástroj / obnova
+// (přednost má školní síť TUONET-IoT). Chovají se jako text: WiFi.begin(sit, heslo),
+// Serial.println(heslo). Když deska heslo uložené nemá, jsou prázdné ("").
+class BiotelText {
+public:
+  constexpr explicit BiotelText(uint8_t co) : co_(co) {}
+  operator const char *() const;
+  size_t length() const;
+private:
+  uint8_t co_;
+};
+extern const BiotelText heslo;   // heslo ke školní WiFi
+extern const BiotelText sit;     // název sítě, ke které heslo patří
+
+// Připojí se ke školní WiFi (název sítě nemusí sedět ve velikosti písmen).
+// Vrátí true po připojení, false když se do casMs nepřipojí nebo deska heslo nemá.
+bool pripojWifi(uint32_t casMs = 20000);
+
+// světlo PPG senzoru (ppg.svetlo)
+constexpr uint8_t PPG_VYP = 0, PPG_CERVENA = 1, PPG_INFRA = 2;
+
 namespace Biotelemetrie {
+
+// PPG senzor (prst vpravo dole): tep se měří na pozadí (250 vzorků/s).
+class Ppg {
+public:
+  int tep();                // tepová frekvence [tepů/min], 0 = zatím nezměřeno
+  int signal();             // [mV] poslední vzorek signálu PPG (při měření tepu bez zásahu do ADC)
+  void svetlo(uint8_t kt);  // PPG_CERVENA (výchozí), PPG_INFRA nebo PPG_VYP
+  bool prst();              // prst leží na senzoru (dotyková plôška FinTouch)
+};
+
 // Přepne desku do obnovy hned (stejně jako podržení BOOT 10 s).
 // Při úspěchu se deska restartuje a funkce se nevrátí.
 // Vrátí false, když na desce záchranný firmware není.
@@ -108,3 +150,14 @@ bool spustObnovu();
 // true, když je na desce platný záchranný firmware
 bool obnovaDostupna();
 }  // namespace Biotelemetrie
+
+extern Biotelemetrie::Ppg ppg;
+
+// ---------------- MPU6050 v osách desky ----------------
+// Modul GY-521 stojí v konektoru SV12 kolmo k desce a je otočený, jeho osy proto neodpovídají
+// osám desky. Hodnoty z knihovny Adafruit MPU6050 (zrychlení i gyroskop) převeď na osy desky:
+//   X doprava, Y nahoru po desce (k displeji), Z ven z desky (deska leží -> Z = +1 g).
+void osyDesky(float &x, float &y, float &z);
+// náklon [°] ze zrychlení v osách desky (po osyDesky):
+float naklonX(float x, float y, float z);   // > 0 = pravý okraj níž
+float naklonY(float x, float y, float z);   // > 0 = spodní okraj níž (horní nahoru)
