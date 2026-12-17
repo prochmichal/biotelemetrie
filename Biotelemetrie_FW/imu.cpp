@@ -131,6 +131,23 @@ bool imuSetOrientation(const float *m1, const float *m2) {
 // roll > 0 = pravý okraj dolů, pitch > 0 = horní okraj nahoru -> to je přesně směr kuličky na displeji
 Tilt imuTilt() { return {imu.roll, imu.pitch}; }
 
+// Osciloskop na IO34: INT z MPU6050 jinak pin aktivně budí (push-pull). Uvolnění = přerušení
+// v MPU vypnuté a INT jako open-drain aktivní v nule -> pin je ve vysoké impedanci.
+// Data z MPU dál chodí přes FIFO (INT slouží jen k měření četnosti přerušení).
+void imuReleaseIntPin(bool release) {
+  if (!imu.present) return;
+  if (release) {
+    detachInterrupt(PIN_IMU_INT);
+    wr(0x38, 0x00);               // žádné přerušení
+    wr(0x37, 0xC0);               // INT aktivní v 0, open-drain -> v klidu odpojený
+  } else {
+    wr(0x37, 0x00);               // zpět: aktivní H, push-pull
+    wr(0x38, 0x01);               // DATA_RDY
+    pinMode(PIN_IMU_INT, INPUT);
+    attachInterrupt(PIN_IMU_INT, imuIsr, RISING);
+  }
+}
+
 void imuZero() { calN = 0; memset(calA, 0, sizeof(calA)); memset(calG, 0, sizeof(calG)); imu.calib = 1; }
 void imuResetSteps() { imu.steps = 0; imu.cadence = 0; }
 

@@ -10,7 +10,6 @@ extern App &A_EMG;       // EMG – svaly
 extern App &A_MOTION;    // Pohyb (MPU6050)
 extern App &A_TOUCH;     // Kapacitní dotyk
 extern App &A_SCOPE;     // Osciloskop + generátor
-extern App &A_LOGIC;     // Logický vstup + PWM
 extern App &A_GAMES;     // Hry (Skokan, Průlet, Ring, ...)
 void gamesDebugStart(int i);   // ladicí konzole: spustí hru s id i (0..GAME_COUNT-1)
 extern App &A_LIGHTS;    // Světelná show

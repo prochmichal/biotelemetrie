@@ -1,5 +1,5 @@
 // =====================================================================
-//  app_sensors.cpp – Pohyb (MPU6050), Dotyk, Osciloskop, Logika
+//  app_sensors.cpp – Pohyb (MPU6050), Dotyk, Osciloskop (+ Logika)
 // =====================================================================
 #include "apps.h"
 
@@ -349,41 +349,140 @@ public:
 static TouchApp touchInst;
 App &A_TOUCH = touchInst;
 
-// ================================================================= OSCILOSKOP
+// ================================================================= OSCILOSKOP (+ LOGIKA)
+// Pohledy (BTN2): osciloskop IO33 -> osciloskop IO34 -> logika IO33. Generátor (průběhy i PWM) jen na IO26.
+// Časová základna (dotyk): 0,5 s a 0,1 s na dílek z průběžného vzorkování 250 Hz (běží jako zapisovač),
+// 20 / 5 / 1 ms na dílek z rychlého záznamu (scopeCapture) se spouštěním na náběžné hraně.
+static const char *const TB_NAME[] = {"0,5 s/d", "0,1 s/d", "20 ms/d", "5 ms/d", "1 ms/d"};
+static const uint32_t TB_US[] = {500000, 100000, 20000, 5000, 1000};   // délka dílku [µs]
+static const uint8_t TB_N = 5, TB_FAST = 2;   // od TB_FAST rychlý záznam
+static const int DIVS = 4;                    // dílků přes šířku displeje
+
 class ScopeApp : public App {
-  uint8_t pin = PIN_IN_A;
-  bool hold = false;
-  uint32_t holdEnd = 0;
-  uint8_t gen = 0;
+  enum : uint8_t { V_IO33 = 0, V_IO34, V_LOGIC, V_N };
+  uint8_t view = V_IO33, tb = 0, gen = 0, pwmIdx = 0;
+  bool hold = false, autoY = false, intReleased = false;
   float lo = 0, hi = 3300;
-  bool autoY = false;
+  int16_t disp[512];            // zobrazený úsek (při STOP zůstává)
+  int dispN = 0;
+  float dispUs = 4000;          // perioda vzorků v disp [µs]
+  float freq = 0;               // naměřená frekvence [Hz], 0 = nelze
+  uint32_t lastSeq = 0;
+  ScopeCap cap;
+  static constexpr uint16_t GEN[6] = {0, 1, 5, 10, 100, 1000};
+
+  uint8_t pin() const { return view == V_IO34 ? PIN_IN_B : PIN_IN_A; }
+  bool fast() const { return tb >= TB_FAST; }
+  void releaseInt(bool r) { if (r != intReleased) { imuReleaseIntPin(r); intReleased = r; } }
+  // přepnutí vstupu / časové základny; pořadí hlídá, aby IO34 nečetly ADC a MPU zároveň
+  void apply() {
+    uint8_t ap = view == V_LOGIC ? 0 : pin();
+    if (view != V_LOGIC) signalsSetDigital(false);
+    if (view == V_IO34) releaseInt(true);
+    scopeCapture(ap && fast() ? ap : 0, ap && fast() ? TB_US[tb] * DIVS / 128 : 0);
+    signalsSetAnalogPin(ap);
+    if (view != V_IO34) releaseInt(false);
+    if (view == V_LOGIC) signalsSetDigital(true);
+    hold = false; lastSeq = 0; dispN = 0; freq = 0;
+  }
+  void hint() {
+    if (view == V_LOGIC) uiHint(KD " pohled   " KB " PWM na IO26   " KO " vynulovat");
+    else uiHint(KD " pohled   " KO " čas   " KO " dlouze stop   " KB " generátor");
+  }
+  // frekvence z náběžných hran (hystereze 10 % rozkmitu); jen u pravidelného signálu –
+  // šum na nezapojeném vstupu má periody mezi hranami nahodilé, tam se frekvence neukáže
+  static float measureFreq(const int16_t *v, int n, float periodUs) {
+    int mn = 32767, mx = -32768;
+    for (int i = 0; i < n; i++) { mn = min(mn, (int)v[i]); mx = max(mx, (int)v[i]); }
+    if (mx - mn < 60) return 0;
+    int mid = (mn + mx) / 2, hy = (mx - mn) / 10;
+    bool armed = false;
+    int pos[64], cnt = 0;
+    for (int i = 0; i < n && cnt < 64; i++) {
+      if (v[i] < mid - hy) armed = true;
+      else if (armed && v[i] >= mid + hy) { armed = false; pos[cnt++] = i; }
+    }
+    if (cnt < 2) return 0;
+    float mean = (pos[cnt - 1] - pos[0]) / (float)(cnt - 1);
+    for (int i = 1; i < cnt; i++) if (fabsf((pos[i] - pos[i - 1]) - mean) > 0.2f * mean + 1) return 0;
+    return 1e6f / (mean * periodUs);
+  }
+  // z rychlého záznamu vybrat úsek na šířku displeje, začátek podle náběžné hrany
+  void takeCapture() {
+    const int16_t *v = cap.mv;
+    float P = cap.periodUs > 1 ? cap.periodUs : 1;
+    int win = min(SCOPE_N, max(8, (int)lroundf(TB_US[tb] * DIVS / P)));
+    int pre = win / 8, start = 0;
+    int mn = 32767, mx = -32768;
+    for (int i = 0; i < SCOPE_N; i++) { mn = min(mn, (int)v[i]); mx = max(mx, (int)v[i]); }
+    if (mx - mn >= 60) {
+      int mid = (mn + mx) / 2, hy = (mx - mn) / 10;
+      bool armed = false;
+      for (int i = 1; i <= SCOPE_N - win + pre; i++) {
+        if (v[i] < mid - hy) armed = true;
+        else if (armed && v[i] >= mid && i >= pre) { start = i - pre; break; }
+      }
+    }
+    memcpy(disp, v + start, win * sizeof(int16_t));
+    dispN = win; dispUs = P;
+    freq = measureFreq(v, SCOPE_N, P);
+  }
+  void takeRing() {
+    int n = TB_US[tb] * DIVS / 4000;          // 250 Hz = 4 ms na vzorek
+    uint32_t end = rAna.w;
+    for (int i = 0; i < n; i++) disp[i] = rAna.at(end - n + i);
+    dispN = n; dispUs = 4000;
+    freq = measureFreq(disp, n, dispUs);
+  }
+
 public:
   const char *name() const override { return "Osciloskop"; }
-  const char *desc1() const override { return "napětí IO33"; }
-  const char *desc2() const override { return "+ generátor"; }
+  const char *desc1() const override { return "IO33, IO34, logika"; }
+  const char *desc2() const override { return "+ generátory"; }
   const char *category() const override { return "SENZORY"; }
   uint8_t icon() const override { return IC_SCOPE; }
   uint32_t accent() const override { return 0xFFFF00; }
   void enter() override {
-    pin = PIN_IN_A;
-    hold = false;
-    signalsSetAnalogPin(pin);
+    view = V_IO33;
+    apply();
     signalsSetDacGen(gen);
+    signalsSetPwmGen(GEN[pwmIdx]);
     ledsSetOwner(LO_APP);
-    uiHint(KD " vstup   " KB " generátor   " KO " stop");
+    hint();
+  }
+  void exit() override {
+    scopeCapture(0, 0);
+    signalsSetAnalogPin(0);
+    releaseInt(false);
+    signalsSetDigital(false);
   }
   bool onEvent(const Event &e) override {
     if (e.key == K_DOWN && e.type == EV_PRESS) {
-      if (pin == PIN_IN_A) {
-        if (imu.present) { uiToast("IO34 = INT z MPU6050"); return true; }
-        pin = PIN_IN_B;
-      } else pin = PIN_IN_A;
-      signalsSetAnalogPin(pin);
-      uiToast(pin == PIN_IN_A ? "Vstup IO33" : "Vstup IO34");
+      view = (view + 1) % V_N;
+      apply();
+      uiTransition(3); sfxClick(); hint();
+      if (view == V_IO34 && imu.present) uiToast("IO34: INT z MPU6050 dočasně vypnut", 1600);
       return true;
     }
+    if (e.key == K_OK && e.type == EV_PRESS) return true;      // dotyk zpracováváme (haptika), akce až po puštění
+    if (view == V_LOGIC) {
+      if (e.key == K_OK && e.type == EV_SHORT) { dig.edges = 0; uiToast("Čítač vynulován"); return true; }
+      if (e.key == K_ACT && e.type == EV_SHORT) {
+        pwmIdx = (pwmIdx + 1) % 6;
+        if (GEN[pwmIdx]) gen = 0;                 // IO26: PWM vypne generátor průběhů (řeší signalsSetPwmGen)
+        signalsSetPwmGen(GEN[pwmIdx]);
+        char b[40];
+        if (GEN[pwmIdx]) snprintf(b, sizeof(b), "IO26: PWM %u Hz", GEN[pwmIdx]); else strcpy(b, "IO26: PWM vypnuto");
+        uiToast(b);
+        return true;
+      }
+      return false;
+    }
+    if (e.key == K_OK && e.type == EV_SHORT) { tb = (tb + 1) % TB_N; apply(); sfxClick(); return true; }
+    if (e.key == K_OK && e.type == EV_LONG) { hold = !hold; uiToast(hold ? "STOP" : "Běží"); return true; }
     if (e.key == K_ACT && e.type == EV_SHORT) {
       gen = (gen + 1) % DACGEN_COUNT;
+      if (gen) pwmIdx = 0;                        // IO26: generátor průběhů vypne PWM (řeší signalsSetDacGen)
       signalsSetDacGen(gen);
       char b[32];
       snprintf(b, sizeof(b), "IO26: %s", DACGEN_NAMES[gen]);
@@ -391,76 +490,77 @@ public:
       return true;
     }
     if (e.key == K_ACT && e.type == EV_LONG) { autoY = !autoY; uiToast(autoY ? "Osa Y: automaticky" : "Osa Y: 0-3,3 V"); return true; }
-    if (e.key == K_OK && e.type == EV_PRESS) { hold = !hold; holdEnd = rAna.w; sfxClick(); return true; }
     return false;
   }
   void update() override {
+    if (view == V_LOGIC) {
+      for (int i = 0; i < LED_COUNT; i++) ledBase[i] = dig.level ? rgbScale(0xA000FF, 0.6f) : 0;
+      return;
+    }
+    if (!hold) {
+      if (fast()) { if (scopeGet(cap) && cap.seq != lastSeq) { lastSeq = cap.seq; takeCapture(); } }
+      else takeRing();
+    }
     float k = clampf(sig.anaMv / 3300.0f, 0, 1) * LED_COUNT;
     for (int i = 0; i < LED_COUNT; i++) ledBase[i] = rgbScale(0xFFC000, clampf(k - i, 0, 1) * 0.6f);
   }
-  void draw() override {
-    char b[24];
-    snprintf(b, sizeof(b), "%.2f V", sig.anaMv / 1000.0f);
-    for (char *c = b; *c; c++) if (*c == '.') *c = ',';
-    uiHeader(pin == PIN_IN_A ? "Osc. IO33" : "Osc. IO34", b);
-    const int X = 0, Y = 12, W = 128, H = 44;
-    for (int gx = 0; gx <= 4; gx++) for (int y = Y; y < Y + H; y += 3) u8g2.drawPixel(X + gx * (W - 1) / 4, y);
-    for (int gy = 0; gy <= 3; gy++) drawDottedH(X, X + W - 1, Y + gy * (H - 1) / 3);
-    if (!autoY) { lo = 0; hi = 3300; }
-    uint32_t end = hold ? holdEnd : rAna.w;
-    drawTrace(rAna, end, FS_HZ * 2, X, Y, W, H, lo, hi, 100, autoY);
-    // statistika okna
-    int mn = 32767, mx = -32768;
-    long sum = 0;
-    for (int i = 0; i < FS_HZ * 2; i++) { int v = rAna.at(end - 1 - i); mn = min(mn, v); mx = max(mx, v); sum += v; }
-    u8g2.setFont(FONT_TINY);
-    snprintf(b, sizeof(b), "Vpp %.2f", (mx - mn) / 1000.0f);
-    u8g2.drawUTF8(0, 63, b);
-    snprintf(b, sizeof(b), "0,5 s/d");
-    u8g2.drawUTF8(46, 63, b);
-    if (hold) chip(78, 56, "STOP", true);
-    if (gen) { snprintf(b, sizeof(b), "gen %s", DACGEN_NAMES[gen]); textR(127, 63, b); }
-  }
-};
-static ScopeApp scopeInst;
-App &A_SCOPE = scopeInst;
 
-// ================================================================= LOGIKA
-class LogicApp : public App {
-  uint8_t genIdx = 0;
-  uint32_t lastEdges = 0;
-public:
-  const char *name() const override { return "Logika"; }
-  const char *desc1() const override { return "digitální vstup"; }
-  const char *desc2() const override { return "frekvence, PWM"; }
-  const char *category() const override { return "SENZORY"; }
-  uint8_t icon() const override { return IC_LOGIC; }
-  uint32_t accent() const override { return 0xC000FF; }
-  void enter() override {
-    signalsSetDigital(true);
-    signalsSetPwmGen(GEN[genIdx]);
-    ledsSetOwner(LO_APP);
-    uiHint(KB " PWM na IO32   " KO " vynulovat");
-  }
-  void exit() override { signalsSetDigital(false); }
-  static constexpr uint16_t GEN[6] = {0, 1, 5, 10, 100, 1000};
-  bool onEvent(const Event &e) override {
-    if (e.key == K_ACT && e.type == EV_SHORT) {
-      genIdx = (genIdx + 1) % 6;
-      signalsSetPwmGen(GEN[genIdx]);
-      char b[32];
-      if (GEN[genIdx]) snprintf(b, sizeof(b), "IO32: PWM %u Hz", GEN[genIdx]); else strcpy(b, "IO32: vypnuto");
-      uiToast(b);
-      return true;
+  void drawScope() {
+    char b[24];
+    long sum = 0;
+    int mn = 32767, mx = -32768;
+    for (int i = 0; i < dispN; i++) { sum += disp[i]; mn = min(mn, (int)disp[i]); mx = max(mx, (int)disp[i]); }
+    if (dispN) snprintf(b, sizeof(b), "%.2f V", sum / (float)dispN / 1000.0f); else strcpy(b, "-- V");
+    for (char *c = b; *c; c++) if (*c == '.') *c = ',';
+    uiHeader(view == V_IO33 ? "Osc. IO33" : "Osc. IO34", b);
+    const int X = 0, Y = 12, W = 128, H = 44;
+    for (int gx = 0; gx <= DIVS; gx++) for (int y = Y; y < Y + H; y += 3) u8g2.drawPixel(X + gx * (W - 1) / DIVS, y);
+    for (int gy = 0; gy <= 3; gy++) drawDottedH(X, X + W - 1, Y + gy * (H - 1) / 3);
+    if (!dispN) {
+      u8g2.setFont(FONT_TINY);
+      textC(64, Y + H / 2 + 2, "měřím...");
+    } else {
+      // osa Y: pevně 0-3,3 V, nebo podle rozkmitu (min. 0,1 V)
+      if (autoY) {
+        float span = max(100, mx - mn), mid = (mx + mn) / 2.0f;
+        float tlo = mid - span * 0.58f, thi = mid + span * 0.58f;
+        if (hi - lo < 1 || lo > mx || hi < mn) { lo = tlo; hi = thi; }
+        else { lo = approach(lo, tlo, 0.35f); hi = approach(hi, thi, 0.35f); }
+      } else { lo = 0; hi = 3300; }
+      auto yOf = [&](int v) { return traceY(v, Y, H, lo, hi); };
+      if (dispN >= W) {                       // víc vzorků než bodů: svislice min-max na sloupec
+        int pTop = -1, pBot = -1;
+        for (int x = 0; x < W; x++) {
+          int i0 = x * dispN / W, i1 = max(i0 + 1, (x + 1) * dispN / W);
+          int a = 32767, c = -32768;
+          for (int i = i0; i < i1; i++) { a = min(a, (int)disp[i]); c = max(c, (int)disp[i]); }
+          int top = yOf(c), bot = yOf(a), t0 = top, b0 = bot;
+          if (pTop >= 0) { if (top > pBot) top = pBot; if (bot < pTop) bot = pTop; }   // navázat na předchozí sloupec
+          u8g2.drawVLine(X + x, top, bot - top + 1);
+          pTop = t0; pBot = b0;
+        }
+      } else {                                // málo vzorků: spojnice bodů
+        for (int i = 1; i < dispN; i++) {
+          int x0 = X + (i - 1) * (W - 1) / (dispN - 1), x1 = X + i * (W - 1) / (dispN - 1);
+          u8g2.drawLine(x0, yOf(disp[i - 1]), x1, yOf(disp[i]));
+        }
+      }
     }
-    if (e.key == K_OK && e.type == EV_PRESS) { dig.edges = 0; uiToast("Čítač vynulován"); return true; }
-    return false;
+    u8g2.setFont(FONT_TINY);
+    snprintf(b, sizeof(b), "Vpp %.2f", dispN ? (mx - mn) / 1000.0f : 0.0f);
+    for (char *c = b; *c; c++) if (*c == '.') *c = ',';
+    u8g2.drawUTF8(0, 63, b);
+    u8g2.drawUTF8(42, 63, TB_NAME[tb]);
+    if (freq > 0) {
+      if (freq >= 100) snprintf(b, sizeof(b), "%.0f Hz", freq); else snprintf(b, sizeof(b), "%.1f Hz", freq);
+      for (char *c = b; *c; c++) if (*c == '.') *c = ',';
+      textR(127, 63, b);
+    } else if (gen) { snprintf(b, sizeof(b), "gen %s", DACGEN_NAMES[gen]); textR(127, 63, b); }
+    else if (GEN[pwmIdx]) { snprintf(b, sizeof(b), "PWM %u Hz", GEN[pwmIdx]); textR(127, 63, b); }
+    if (hold) chip(100, 13, "STOP", true);
   }
-  void update() override {
-    if (dig.edges != lastEdges) { lastEdges = dig.edges; }
-    for (int i = 0; i < LED_COUNT; i++) ledBase[i] = dig.level ? rgbScale(0xA000FF, 0.6f) : 0;
-  }
-  void draw() override {
+
+  void drawLogic() {
     uiHeader("Logika IO33", dig.level ? "H" : "L");
     // průběh úrovně (posledních 2 s)
     const int X = 8, Y = 14, W = 120, H = 18;
@@ -492,11 +592,14 @@ public:
     u8g2.setFont(FONT_TINY);
     snprintf(b, sizeof(b), "hran: %lu", (unsigned long)dig.edges);
     u8g2.drawUTF8(0, 55, b);
-    if (GEN[genIdx]) snprintf(b, sizeof(b), "IO32: %u Hz", GEN[genIdx]); else strcpy(b, "IO32: vyp");
+    if (GEN[pwmIdx]) snprintf(b, sizeof(b), "PWM: %u Hz", GEN[pwmIdx]); else strcpy(b, "PWM: vyp");
     textR(127, 55, b);
-    textC(64, 63, "propoj IO32 -> IO33 na SV13/SV11");
+    if (dig.noisy) { if ((millis() / 400) % 2) textC(64, 63, "analogový signál - zapni PWM"); }
+    else textC(64, 63, "propoj IO26 -> IO33 na SV13/SV11");
   }
+
+  void draw() override { if (view == V_LOGIC) drawLogic(); else drawScope(); }
 };
-constexpr uint16_t LogicApp::GEN[6];
-static LogicApp logicInst;
-App &A_LOGIC = logicInst;
+constexpr uint16_t ScopeApp::GEN[6];
+static ScopeApp scopeInst;
+App &A_SCOPE = scopeInst;

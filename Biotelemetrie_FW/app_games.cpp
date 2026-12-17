@@ -9,10 +9,10 @@
 static Game *const GAMES[GAME_COUNT] = {
   &G_SKOKAN, &G_RING, &G_RALLYE, &G_MESTO, &G_VESMIR,
   &G_BLUDISTE, &G_KOSTKY, &G_PISTOLNIK, &G_SILAK, &G_BALON,
-  &G_TRPELIVKA, &G_CISNIK, &G_PRISTANI, &G_BOURAC, &G_HAD, &G_STEHOVAK, &G_PRULET, &G_REAKCE,
+  &G_TRPELIVKA, &G_CISNIK, &G_PRISTANI, &G_BOURAC, &G_HAD, &G_STEHOVAK, &G_PRULET, &G_REAKCE, &G_LODE,
 };
 static const uint8_t ORDER[GAME_COUNT] = {
-  0, 16, 1, 2, 3, 4,        // akční: Skokan, Průlet, Ring, Rallye, Velkoměsto, Vesmír
+  0, 16, 1, 2, 3, 4, 18,    // akční: Skokan, Průlet, Ring, Rallye, Velkoměsto, Vesmír, Hvězdné lodě
   5, 10, 11, 12, 13, 14,    // náklon (MPU6050): Bludiště, Trpělivka, Číšník, Přistání, Bourač, Had
   15, 6,                    // logické: Stěhovák, Kostky
   7, 17, 8, 9,              // biosignály: Pistolník, Reakce, Silák, Balón

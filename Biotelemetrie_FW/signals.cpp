@@ -9,6 +9,8 @@
 #include "core.h"
 #include <esp_timer.h>
 #include <soc/gpio_reg.h>
+#include <driver/gpio.h>
+#include <hal/gpio_ll.h>
 
 Ring16 rPpg, rBio, rEcg, rEmg, rAna, rDig, rTouch;
 BeatInfo ppgBeat, ecgBeat;
@@ -19,6 +21,11 @@ static TaskHandle_t sampTaskH = nullptr;
 static volatile uint8_t ppgLedMode = 0;
 static volatile uint8_t cmpSrc = CMP_OFF;
 static volatile uint8_t anaPin = 0;
+// ADC1 smí v jednu chvíli číst jen jedna úloha (jinak adc_oneshot_read vrátí chybu a hodnotu 0):
+// vzorkování 250 Hz i rychlý záznam osciloskopu proto čtou pod tímto zámkem
+static SemaphoreHandle_t adcMux = nullptr;
+#define ADC_LOCK()   xSemaphoreTake(adcMux, portMAX_DELAY)
+#define ADC_UNLOCK() xSemaphoreGive(adcMux)
 static volatile uint8_t dacGen = 0;
 static volatile uint16_t pwmHz = 0;
 static volatile bool digOn = false;
@@ -441,7 +448,10 @@ static void genStep() {
     dacWrite(PIN_DAC_GEN, (uint8_t)clampf(128 + v * 90, 0, 255));
   }
   if (pwmSoftHalf) {
-    if (++pwmSoftCnt >= pwmSoftHalf) { pwmSoftCnt = 0; pwmSoftLevel = !pwmSoftLevel; digitalWrite(PIN_PWM_GEN, pwmSoftLevel); }
+    if (++pwmSoftCnt >= pwmSoftHalf) {
+      pwmSoftCnt = 0; pwmSoftLevel = !pwmSoftLevel;
+      digitalWrite(PIN_DAC_GEN, pwmSoftLevel);
+    }
   }
 }
 
@@ -452,23 +462,28 @@ static void sampleOnce() {
     designLP(ppgDetLp, 5.0f); designLP(ppgDispLp, 5.0f); designHP(ppgDispHp, 0.5f);
     designHP(ecgHp, 0.5f); designNotch(ecgNotch, 50.0f, 8.0f); designLP(ecgLp, 40.0f);
     designHP(ptHp, 5.0f); designLP(ptLp, 15.0f);
+    ADC_LOCK();
     float p0 = analogReadMilliVolts(PIN_PPG), b0 = analogReadMilliVolts(PIN_BIO);
+    ADC_UNLOCK();
     ppgDetLp.reset(p0, p0); ppgDispLp.reset(p0, p0); ppgDispHp.reset(p0, 0);
     ecgHp.reset(b0, 0); ecgNotch.reset(0, 0); ecgLp.reset(0, 0);
     emgBaseEma = b0;
     filtInit = true;
   }
+  ADC_LOCK();
   float ppg = analogReadMilliVolts(PIN_PPG);
   float bio = analogReadMilliVolts(PIN_BIO);
+  uint8_t ap = anaPin;
+  float ana = ap ? analogReadMilliVolts(ap) : 0;
+  ADC_UNLOCK();
   rBio.push((int16_t)bio);
   ppgProcess(ppg, n);
   ecgProcess(bio, n);
   emgProcess(bio, n);
 
-  if (anaPin) {
-    float a = analogReadMilliVolts(anaPin);
-    rAna.push((int16_t)a);
-    sig.anaMv += (a - sig.anaMv) * 0.05f;
+  if (ap) {
+    rAna.push((int16_t)ana);
+    sig.anaMv += (ana - sig.anaMv) * 0.05f;
   }
   if (digOn) {
     bool lvl = (REG_READ(GPIO_IN1_REG) >> (PIN_IN_A - 32)) & 1;
@@ -502,8 +517,21 @@ static void timerCb(void *) { if (sampTaskH) xTaskNotifyGive(sampTaskH); }
 
 // ------------------------------------------------------------ digitální vstup
 static volatile uint32_t dLastRise = 0, dPeriod = 0, dHigh = 0, dLastEdge = 0;
+// Pojistka: pomalý analogový signál (sinus, umělé EKG z IO26) se na rozhodovací úrovni „třese“
+// a dělá statisíce hran za sekundu – přerušení by zahltilo procesor a program by zamrzl.
+// Víc než STORM_EDGES hran za 1 ms -> přerušení vypnout, signalsUpdate ho za chvíli zkusí znovu.
+static const uint32_t STORM_EDGES = 100;     // = do 50 kHz obdélníku v pořádku
+static volatile uint32_t stormT0 = 0, stormN = 0, stormAt = 0;
+static volatile bool stormOff = false;
 static void IRAM_ATTR digIsr() {
   uint32_t t = micros();
+  if (t - stormT0 > 1000) { stormT0 = t; stormN = 0; }
+  if (++stormN > STORM_EDGES) {
+    gpio_ll_intr_disable(&GPIO, PIN_IN_A);   // inline HAL – bezpečné i v přerušení
+    stormOff = true; stormAt = t;
+    dig.noisy = true;
+    return;
+  }
   bool lvl = (REG_READ(GPIO_IN1_REG) >> (PIN_IN_A - 32)) & 1;
   if (lvl) { if (dLastRise) dPeriod = t - dLastRise; dLastRise = t; }
   else if (dLastRise) dHigh = t - dLastRise;
@@ -516,9 +544,11 @@ void signalsSetDigital(bool on) {
   if (on) {
     pinMode(PIN_IN_A, INPUT_PULLDOWN);
     dLastRise = 0; dPeriod = 0; dHigh = 0; dig.edges = 0;
+    stormOff = false; stormN = 0; dig.noisy = false;
     attachInterrupt(PIN_IN_A, digIsr, CHANGE);
   } else {
     detachInterrupt(PIN_IN_A);
+    gpio_pulldown_dis((gpio_num_t)PIN_IN_A);   // jinak by ~45 kΩ stahovalo napětí měřené osciloskopem
   }
   digOn = on;
 }
@@ -526,7 +556,14 @@ void signalsSetDigital(bool on) {
 void signalsUpdate() {
   if (digOn) {
     uint32_t t = micros();
-    if (dPeriod && (t - dLastEdge) < 2500000UL && (t - dLastEdge) < dPeriod * 3) {
+    if (stormOff && t - stormAt > 200000UL) {          // po 0,2 s zkusit přerušení znovu
+      stormOff = false; stormN = 0; stormT0 = t;
+      dLastRise = 0; dPeriod = 0;
+      gpio_intr_enable((gpio_num_t)PIN_IN_A);
+    }
+    if (dig.noisy && !stormOff && t - stormAt > 1500000UL) dig.noisy = false;
+    if (dig.noisy) { dig.freq = 0; dig.duty = dig.level ? 1 : 0; }
+    else if (dPeriod && (t - dLastEdge) < 2500000UL && (t - dLastEdge) < dPeriod * 3) {
       dig.freq = 1e6f / dPeriod;
       dig.duty = clampf((float)dHigh / dPeriod, 0, 1);
     } else {
@@ -548,26 +585,103 @@ void signalsSetPpgLed(uint8_t mode) {
 }
 void signalsSetComparator(CompSrc s) { cmpSrc = s; }
 void signalsSetAnalogPin(uint8_t pin) {
-  if (pin) { analogRead(pin); sig.anaMv = analogReadMilliVolts(pin); }
+  ADC_LOCK();                       // po návratu už vzorkování starý pin nečte
+  if (pin) {
+    if (pin < 34) { gpio_pullup_dis((gpio_num_t)pin); gpio_pulldown_dis((gpio_num_t)pin); }   // 34-39 odpory nemají
+    analogRead(pin);
+    sig.anaMv = analogReadMilliVolts(pin);
+  }
   anaPin = pin;
+  ADC_UNLOCK();
 }
+
+// ------------------------------------------------------------ rychlý záznam pro osciloskop
+// Vlastní úloha na jádře 0 nabírá SCOPE_N vzorků s periodou scPeriod [µs] (časová základna
+// osciloskopu rychlejší než 250 Hz vzorkování). Hotový záznam se přehodí do přední vyrovnávací
+// paměti; UI si ho zkopíruje přes scopeGet(). Skutečná perioda se měří (čtení ADC trvá desítky µs).
+static volatile uint8_t scPin = 0, scBusyPin = 0;
+static volatile uint32_t scPeriod = 0, scGen = 0, scSeq = 0;
+static ScopeCap scBuf[2];
+static volatile uint8_t scFront = 0;
+static volatile bool scValid = false;
+static portMUX_TYPE scMux = portMUX_INITIALIZER_UNLOCKED;
+
+void scopeCapture(uint8_t pin, uint32_t periodUs) {
+  portENTER_CRITICAL(&scMux);
+  scPin = periodUs ? pin : 0; scPeriod = periodUs; scValid = false; scGen++;
+  portEXIT_CRITICAL(&scMux);
+  // počkat, až úloha přestane číst předchozí pin (rozpracovaný záznam se při změně přeruší)
+  for (int i = 0; i < 50 && scBusyPin && scBusyPin != scPin; i++) vTaskDelay(1);
+}
+float scopePeriodUs() { return scValid ? scBuf[scFront].periodUs : 0; }   // ladicí výpis
+bool scopeGet(ScopeCap &out) {
+  portENTER_CRITICAL(&scMux);
+  bool ok = scValid;
+  if (ok) out = scBuf[scFront];
+  portEXIT_CRITICAL(&scMux);
+  return ok;
+}
+static void scopeTask(void *) {
+  for (;;) {
+    uint8_t pin = scPin;
+    uint32_t P = scPeriod, gen = scGen;
+    if (!pin || !P) { scBusyPin = 0; vTaskDelay(pdMS_TO_TICKS(20)); continue; }
+    scBusyPin = pin;
+    ScopeCap &b = scBuf[scFront ^ 1];
+    // krátký záznam (≤ 10 ms) drží ADC celý – bez trhání vzorkováním; delší si ADC půjčuje po vzorcích
+    bool whole = P * SCOPE_N <= 10000;
+    bool ok = true;
+    if (whole) ADC_LOCK();
+    int64_t t0 = esp_timer_get_time(), tn = t0, tFirst = 0, tLast = 0;
+    for (int i = 0; i < SCOPE_N; i++) {
+      while (esp_timer_get_time() < tn) {}
+      if (scGen != gen) { ok = false; break; }
+      if (!whole) ADC_LOCK();
+      int64_t t = esp_timer_get_time();
+      b.mv[i] = (int16_t)analogReadMilliVolts(pin);
+      if (!whole) ADC_UNLOCK();
+      if (i == 0) tFirst = t;
+      tLast = t;
+      tn += P;
+    }
+    if (whole) ADC_UNLOCK();
+    if (ok) {
+      b.periodUs = (float)(tLast - tFirst) / (SCOPE_N - 1);
+      portENTER_CRITICAL(&scMux);
+      if (scGen == gen) { b.seq = ++scSeq; scFront ^= 1; scValid = true; }
+      portEXIT_CRITICAL(&scMux);
+    }
+    scBusyPin = 0;
+    vTaskDelay(pdMS_TO_TICKS(15));   // nechat dýchat ostatní úlohy na jádře 0
+  }
+}
+// IO26 sdílí generátor průběhů (DAC) a PWM: zapnutí jednoho vypne druhý
 void signalsSetDacGen(uint8_t mode) {
-  dacGen = mode % DACGEN_COUNT;
-  if (!dacGen) dacDisable(PIN_DAC_GEN);
+  mode %= DACGEN_COUNT;
+  if (mode && pwmHz) signalsSetPwmGen(0);
+  bool was = dacGen;
+  dacGen = mode;
+  if (!dacGen && was) { dacDisable(PIN_DAC_GEN); pinMode(PIN_DAC_GEN, INPUT); }
 }
 void signalsSetPwmGen(uint16_t hz) {
-  // nízké frekvence přepíná vzorkovací úloha, vyšší dělá LEDC periferie
+  // PWM jde na IO26 – stejný výstup jako generátor průběhů, osciloskop i logika tak používají
+  // jen IO26 (propojka IO26 -> IO33). Nízké frekvence přepíná vzorkovací úloha, vyšší LEDC.
   pwmSoftHalf = 0;
-  if (pwmHz >= 100) ledcDetach(PIN_PWM_GEN);
+  if (pwmHz >= 100) ledcDetach(PIN_DAC_GEN);
+  if (hz && dacGen) { dacGen = 0; dacDisable(PIN_DAC_GEN); }
+  vTaskDelay(pdMS_TO_TICKS(5));      // vzorkovací úloha (250 Hz) dokončí rozpracovaný zápis do IO26
   pwmHz = hz;
-  if (hz == 0) { pinMode(PIN_PWM_GEN, OUTPUT); digitalWrite(PIN_PWM_GEN, LOW); return; }
+  if (hz == 0) {
+    if (!dacGen) pinMode(PIN_DAC_GEN, INPUT);          // IO26 nebudit, ať neruší propojený vstup
+    return;
+  }
   if (hz < 100) {
-    pinMode(PIN_PWM_GEN, OUTPUT);
+    pinMode(PIN_DAC_GEN, OUTPUT); digitalWrite(PIN_DAC_GEN, LOW);
     pwmSoftCnt = 0;
     pwmSoftHalf = FS_HZ / (2 * hz);
   } else {
-    ledcAttachChannel(PIN_PWM_GEN, hz, 10, 4);   // časovač 2 (0 = vibrátor, 1 = bzučák)
-    ledcWrite(PIN_PWM_GEN, 512);
+    ledcAttachChannel(PIN_DAC_GEN, hz, 10, 4);   // časovač 2 (0 = vibrátor, 1 = bzučák)
+    ledcWrite(PIN_DAC_GEN, 512);
   }
 }
 
@@ -577,12 +691,12 @@ void signalsBegin() {
   digitalWrite(PIN_PPG_R, LOW);
   digitalWrite(PIN_PPG_IR, LOW);
   pinMode(PIN_BIO_INT, INPUT);
-  pinMode(PIN_PWM_GEN, OUTPUT);
-  digitalWrite(PIN_PWM_GEN, LOW);
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db);
   dacWrite(PIN_DAC_THR, 255);
+  adcMux = xSemaphoreCreateMutex();
   xTaskCreatePinnedToCore(sampTask, "samp", 4096, nullptr, 10, &sampTaskH, 1);
+  xTaskCreatePinnedToCore(scopeTask, "scope", 3072, nullptr, 2, nullptr, 0);
   esp_timer_create_args_t a = {};
   a.callback = timerCb;
   a.name = "samp";

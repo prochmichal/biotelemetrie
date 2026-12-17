@@ -283,7 +283,7 @@ public:
       u8g2.drawUTF8(0, 62, b);
     } else if (page == 1) {
       static const char *const P[16] = {
-        "IO39 PPG", "IO36 EKG/EMG", "IO35 komparátor", "IO34 ADC / INT", "IO33 vstup", "IO32 PWM", "IO27 5x LED", "IO26 DAC gen.",
+        "IO39 PPG", "IO36 EKG/EMG", "IO35 komparátor", "IO34 ADC / INT", "IO33 vstup", "IO32 volný", "IO27 5x LED", "IO26 gen./PWM",
         "IO25 DAC práh", "IO21 SDA", "IO22 SCL", "IO16/17 BTN", "IO15 LED R", "IO14 LED IR", "IO13 piezo", "IO4 dotyk"};
       for (int i = 0; i < 16; i++) u8g2.drawUTF8((i / 8) * 64, 18 + (i % 8) * 6, P[i]);
     } else if (page == 2) {

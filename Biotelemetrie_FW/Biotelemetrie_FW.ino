@@ -22,7 +22,7 @@
 #include <Wire.h>
 
 App *const APPS[] = {
-  &A_PPG, &A_EKG, &A_EMG, &A_MOTION, &A_TOUCH, &A_SCOPE, &A_LOGIC,
+  &A_PPG, &A_EKG, &A_EMG, &A_MOTION, &A_TOUCH, &A_SCOPE,
   &A_GAMES, &A_LIGHTS, &A_MUSIC, &A_HAPTIC, &A_TELE, &A_SETTINGS, &A_ABOUT,
 };
 const uint8_t APP_COUNT = sizeof(APPS) / sizeof(APPS[0]);
@@ -86,9 +86,9 @@ static void consoleStep() {
       case 'h': gotoDigits = 0; gotoVal = 0; gotoGame = true; break;   // hNN = spustit hru NN
       case 'r': ESP.restart(); break;
       case 'i':
-        Serial.printf("#app=%s fps=%.1f heap=%u touch=%u/%.1f on<%u off>%u t=%d imu=%d(0x%02X) int=%.0fHz roll=%.1f pitch=%.1f wifi=%d\n",
+        Serial.printf("#app=%s fps=%.1f heap=%u touch=%u/%.1f on<%u off>%u t=%d imu=%d(0x%02X) int=%.0fHz roll=%.1f pitch=%.1f wifi=%d scope=%.1fus\n",
                       appCurrent()->name(), fps, ESP.getFreeHeap(), touch.raw, touch.baseline, touch.thrOn, touch.thrOff,
-                      touch.touched, imu.present, imu.whoami, imu.intRate, imu.roll, imu.pitch, telemetryOn());
+                      touch.touched, imu.present, imu.whoami, imu.intRate, imu.roll, imu.pitch, telemetryOn(), scopePeriodUs());
         break;
       case 'z': {
         uint32_t w = rPpg.w;

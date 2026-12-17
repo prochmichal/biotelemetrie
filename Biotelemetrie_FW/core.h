@@ -210,6 +210,12 @@ float spo2FromR(float R);              // SpO2 [%] z poměru R podle kalibrace
 bool spo2Calibrate(int refPct);        // aktuální R odpovídá refPct (např. z referenčního oxymetru)
 void signalsSetComparator(CompSrc s);
 void signalsSetAnalogPin(uint8_t pin); // 0 = nevzorkovat
+// Osciloskop: rychlý záznam vstupu (úloha na jádře 0), časová základna rychlejší než 250 Hz
+#define SCOPE_N 256
+struct ScopeCap { int16_t mv[SCOPE_N]; float periodUs; uint32_t seq; };   // periodUs = naměřená perioda
+void scopeCapture(uint8_t pin, uint32_t periodUs);   // periodUs 0 = zastavit
+bool scopeGet(ScopeCap &out);                        // kopie posledního hotového záznamu, false = zatím žádný
+float scopePeriodUs();                               // naměřená perioda posledního záznamu (ladění)
 void signalsSetDacGen(uint8_t mode);   // 0 vyp, 1.. tvary
 void signalsSetPwmGen(uint16_t hz);    // 0 = vyp
 void signalsSetDigital(bool on);
@@ -226,6 +232,7 @@ struct DigInfo {
   volatile uint32_t edges;
   volatile float freq, duty;
   volatile bool level;
+  volatile bool noisy;    // pomalý/analogový signál dělal záplavu hran -> přerušení dočasně vypnuté
 };
 extern DigInfo dig;
 void signalsUpdate();   // volá se ze smyčky
@@ -262,6 +269,7 @@ void imuResetSteps();
 void imuDefaultRotation();
 bool imuSetOrientation(const float *flat, const float *tiltRight);   // průvodce orientací
 void imuMigrateSettings();   // převod nastavení os uloženého starším FW (volá settingsLoad)
+void imuReleaseIntPin(bool release);   // osciloskop na IO34: MPU přestane budit svůj INT
 
 // Náklon desky [°] v souřadnicích displeje – JEDINÁ společná orientace os pro Pohyb, hry i LED.
 // Kladný směr = kam se po displeji skutálí kulička, tj. na nižší okraj desky:

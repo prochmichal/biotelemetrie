@@ -5,7 +5,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION   "2.1"
+#define FW_VERSION   "2.2"
 #define FW_DATE      __DATE__
 
 // ---------------- Haptika ----------------
@@ -25,7 +25,7 @@
 #define PIN_DAC_THR   25   // DAC -> práh komparátoru IC4 (R45)
 #define PIN_DAC_GEN   26   // DAC na konektoru SV13 – generátor
 #define PIN_LED       27   // data pro 5x WS2812B
-#define PIN_PWM_GEN   32   // IO32 na SV13 – PWM generátor
+// IO32 (SV13) firmware nepoužívá – PWM generátor je na IO26 spolu s generátorem průběhů
 #define PIN_IN_A      33   // SV11 pin 3 – analogový / digitální vstup
 #define PIN_IN_B      34   // SV11 pin 4 – analogový vstup (= INT z MPU6050!)
 #define PIN_IMU_INT   34   // INT modulu GY-521 dosedá na SV11 pin 4

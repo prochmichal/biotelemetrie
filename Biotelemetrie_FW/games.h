@@ -112,4 +112,5 @@ extern Game &G_HAD;        // 15 had řízený náklonem
 extern Game &G_STEHOVAK;   // 16 posouvání beden na místa (logická, chůze náklonem)
 extern Game &G_PRULET;     // 17 let mezi branami (dotyk / tlačítka / EMG / náklon), dřív samostatná aplikace
 extern Game &G_REAKCE;     // 18 reakční test, 5 pokusů (dotyk / tlačítko / EMG), dřív samostatná aplikace
-#define GAME_COUNT 18      // id = pořadí v tomto seznamu (rekordy cfg.gameBest[id]); pořadí v menu určuje ORDER v app_games.cpp
+extern Game &G_LODE;       // 19 Hvězdné lodě: 2D vesmírná střílečka (náklon / tlačítka)
+#define GAME_COUNT 19      // id = pořadí v tomto seznamu (rekordy cfg.gameBest[id]); pořadí v menu určuje ORDER v app_games.cpp
