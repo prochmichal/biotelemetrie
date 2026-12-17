@@ -46,14 +46,19 @@ bool readBoot(bool *pressed) {
 #endif
 }
 
-// Krátké zavibrování motorkem (IO2) – "můžeš pustit"
+// Krátké zavibrování motorkem (IO2) – "můžeš pustit".
+// PWM 1 kHz / 50 % místo plného sepnutí: menší proudový náraz při rozběhu
+// motorku (plné sepnutí jednou vypadalo na podpětí a reset desky).
 void buzz(int count, int onMs) {
   gpio_reset_pin(GPIO_NUM_2);
   gpio_set_direction(GPIO_NUM_2, GPIO_MODE_OUTPUT);
   for (int i = 0; i < count; i++) {
-    gpio_set_level(GPIO_NUM_2, 1);
-    vTaskDelay(pdMS_TO_TICKS(onMs));
-    gpio_set_level(GPIO_NUM_2, 0);
+    for (int ms = 0; ms < onMs; ms++) {
+      gpio_set_level(GPIO_NUM_2, 1);
+      esp_rom_delay_us(500);
+      gpio_set_level(GPIO_NUM_2, 0);
+      esp_rom_delay_us(500);
+    }
     vTaskDelay(pdMS_TO_TICKS(150));
   }
 }

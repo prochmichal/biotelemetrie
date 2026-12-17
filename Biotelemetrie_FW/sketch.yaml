@@ -1,0 +1,2 @@
+# arduino-cli: výchozí deska a schéma oddílů (hry potřebují víc místa než výchozích 1,25 MB)
+default_fqbn: esp32:esp32:esp32:PartitionScheme=huge_app

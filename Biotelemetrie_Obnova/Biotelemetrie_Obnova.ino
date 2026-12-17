@@ -588,8 +588,8 @@ void setup() {
   server.onNotFound(webPresmeruj);
 
   const esp_partition_t *run = esp_ota_get_running_partition();
-  Serial.printf("\n#OBN Biotelemetrie obnova v%s id=%s, bezi z 0x%06lx (%s)\n", OBNOVA_VERSION, OBNOVA_ID,
-                (unsigned long)run->address, BIOTEL_OBNOVA_MARKER);
+  Serial.printf("\n#OBN Biotelemetrie obnova v%s id=%s, bezi z 0x%06lx, reset=%d (%s)\n", OBNOVA_VERSION,
+                OBNOVA_ID, (unsigned long)run->address, (int)esp_reset_reason(), BIOTEL_OBNOVA_MARKER);
 
   if (run->address == BIOTEL_APP0_ADDR) {
     stav("instalace do oddilu obnova");

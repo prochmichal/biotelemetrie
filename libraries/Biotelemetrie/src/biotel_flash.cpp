@@ -6,6 +6,7 @@
 #include <esp_image_format.h>
 #include <esp_rom_crc.h>
 #include <esp_heap_caps.h>
+#include <esp_rom_sys.h>
 
 namespace biotel {
 
@@ -129,8 +130,14 @@ esp_err_t selectSlot(int slot) {
 
 bool prepareObnova() {
   if (!obnovaValid()) return false;
-  if (!ptableMatches() && writePtable() != ESP_OK) return false;
-  return selectSlot(1) == ESP_OK;
+  if (!ptableMatches()) {
+    esp_err_t e = writePtable();
+    esp_rom_printf("[Biotelemetrie] tabulka oddilu prepsana: %s\n", e == ESP_OK ? "OK" : "CHYBA");
+    if (e != ESP_OK) return false;
+  }
+  esp_err_t e = selectSlot(1);
+  esp_rom_printf("[Biotelemetrie] vyber obnovy: %s\n", e == ESP_OK ? "OK" : "CHYBA");
+  return e == ESP_OK;
 }
 
 }  // namespace biotel
