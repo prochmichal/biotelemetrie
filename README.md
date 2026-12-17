@@ -90,7 +90,7 @@ vrátí tabulku oddílů, kterou Arduino IDE přepsalo, a přepne spouštění n
 | [`libraries/Biotelemetrie/`](libraries/Biotelemetrie/) | knihovna pro Arduino IDE |
 | [`docs/`](docs/) | dokumentace a schéma zapojení |
 | [`web/`](web/) | stránka webové obnovy (GitHub Pages) |
-| [`tools/`](tools/) | skripty pro sestavení vydání |
+| [`tools/`](tools/) | skripty pro sestavení vydání a hromadné nahrání desek (`nahraj_desky.py`) |
 
 ## Pro vyučující
 

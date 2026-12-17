@@ -46,7 +46,7 @@
 #define OBNOVA_ID "local"  // lokální build se sám neaktualizuje
 #endif
 
-#define OBNOVA_VERSION "1.2"
+#define OBNOVA_VERSION "1.3"
 #define DEFAULT_URL    "https://github.com/prochmichal/biotelemetrie/releases/latest/download/"
 #define DEMO_FILE      "biotelemetrie_demo.bin"
 #define VER_FILE       "version.txt"
@@ -145,7 +145,7 @@ void ulozNastaveni() {
 
 bool odeberSit(const String &s) {
   for (int i = 0; i < MAX_SITI; i++) {
-    if (nvsSsid[i] != s) continue;
+    if (!nvsSsid[i].equalsIgnoreCase(s)) continue;   // velikost písmen v názvu sítě nerozhoduje
     for (int j = i; j < MAX_SITI - 1; j++) { nvsSsid[j] = nvsSsid[j + 1]; nvsPass[j] = nvsPass[j + 1]; }
     nvsSsid[MAX_SITI - 1] = nvsPass[MAX_SITI - 1] = "";
     return true;
@@ -289,7 +289,7 @@ bool pripojWifi(bool &chceWifi) {
   auto pridat = [&](const String &s, const String &p) {
     if (!s.length() || n >= MAXK) return;
     for (int i = 0; i < n; i++)
-      if (ks[i] == s) return;
+      if (ks[i].equalsIgnoreCase(s)) return;
     ks[n] = s;
     kp[n] = p;
     n++;
@@ -306,10 +306,15 @@ bool pripojWifi(bool &chceWifi) {
   int nalez = WiFi.scanNetworks();
   int sila[MAXK];
   bool nejakaVidet = false;
+  // název se porovnává bez ohledu na velikost písmen (TUONET-IoT = tuonet-iot);
+  // připojuje se pak pod přesným názvem, který síť vysílá
   for (int i = 0; i < n; i++) {
     sila[i] = -1000;
     for (int j = 0; j < nalez; j++)
-      if (WiFi.SSID(j) == ks[i] && WiFi.RSSI(j) > sila[i]) sila[i] = WiFi.RSSI(j);
+      if (WiFi.SSID(j).equalsIgnoreCase(ks[i]) && WiFi.RSSI(j) > sila[i]) {
+        sila[i] = WiFi.RSSI(j);
+        ks[i] = WiFi.SSID(j);
+      }
     nejakaVidet |= sila[i] > -1000;
   }
   WiFi.scanDelete();

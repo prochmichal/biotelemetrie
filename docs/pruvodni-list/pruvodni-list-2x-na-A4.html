@@ -1,5 +1,12 @@
 <!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>Biotelemetrie – průvodní list 2× na A4</title>
-<style>@page{size:297mm 210mm;margin:0}html,body{margin:0}body{display:flex;width:297mm;height:210mm;position:relative}
+<!-- Tisk: A4 na šířku, měřítko 100 % (skutečná velikost). Střih uprostřed dá dva listy A5. -->
+<style>@page{size:297mm 210mm;margin:0}html,body{margin:0}
+body{display:flex;width:297mm;height:210mm;position:relative;overflow:hidden}
 iframe{width:148mm;height:210mm;border:0;flex:none}.mezera{width:1mm}
-.strih{position:absolute;left:148.5mm;top:0;bottom:0;border-left:0.2mm dashed #9aa}</style></head>
-<body><iframe src="pruvodni-list.html"></iframe><div class="mezera"></div><iframe src="pruvodni-list.html"></iframe><div class="strih"></div></body></html>
+.strih{position:absolute;left:148.5mm;top:0;bottom:0;border-left:0.15mm dashed #c3cdd0}
+.znacka{position:absolute;left:148.35mm;height:5.5mm;border-left:0.3mm solid #39474c}
+.znacka.n{top:0}.znacka.d{bottom:0}
+.nuz{position:absolute;left:148.5mm;top:105mm;transform:translate(-50%,-50%) rotate(90deg);
+     font:10pt "Apple Symbols","Zapf Dingbats",sans-serif;color:#7d8a8e;background:#fff;padding:0 0.8mm;line-height:1}</style></head>
+<body><iframe src="pruvodni-list.html"></iframe><div class="mezera"></div><iframe src="pruvodni-list.html"></iframe>
+<div class="strih"></div><div class="znacka n"></div><div class="znacka d"></div><div class="nuz">✂</div></body></html>
