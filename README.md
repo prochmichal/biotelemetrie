@@ -39,7 +39,7 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | D4 FinTouch | `FinTouch` | dotyková plôška kolem PPG senzoru (`touchRead`) |
 | D2 Vibrator | `Vibrator` | vibrační motorek |
 | D13 PiezoBuzz | `PiezoBuzz` | piezo (`tone`) |
-| D27 WS2812 | `WS2812` | 5× RGB LED WS2812B |
+| D27 WS2812 | `WS2812` | 5× RGB LED WS2812B (starší desky mají jen jednu) |
 | D15 PPG R / D14 PPG IR | `PPG_R` / `PPG_IR` | červená / infračervená LED PPG |
 | D39 PPG | `PPG` | signál PPG (`analogRead`) |
 | D36 BioAmp | `BioAmp` | signál EKG/EMG (`analogRead`) |

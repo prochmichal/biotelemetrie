@@ -182,6 +182,9 @@ Ze `setup()` smaž `setBrightness` a v bloku `if (prekreslit)` nastav jas **pře
 - LED na desce chtějí pořadí barev `NEO_GRB`.
 - Jas (`setBrightness`) nedávej nad 60.
 - Nastavené barvy se rozsvítí, až když zavoláš `pixels.show()`.
+- **Starší desky mají jen jednu LED** (index 0). Program pro 5 LED na nich funguje, ale svítí jen
+  `pixels.setPixelColor(0, …)` – ostatní LED na desce nejsou. Kolik LED v řetězu je, program
+  zjistit neumí: data tečou jen od ESP32 k LED, žádná odpověď se nevrací.
 
 ## Najdi chybu
 Tenhle program měl ukázat semafor: dvě LED vlevo zeleně, prostřední oranžově, dvě vpravo

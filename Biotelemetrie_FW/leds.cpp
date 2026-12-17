@@ -285,10 +285,20 @@ void ledsUpdate() {
   // jas: uživatelské nastavení x strop (LED jsou na 3V3; s WiFi ještě nižší kvůli brownoutu)
   float cap = telemetryOn() ? 0.30f : 0.60f;
   float k = cfg.ledBright / 100.0f * cap;
-  for (int i = 0; i < LED_COUNT; i++) {
-    ledOut[i] = c[i];
-    // gama korekce na barvu, jas pak lineárně (jinak by tlumené barvy zhasly)
-    strip.setPixelColor(i, rgbScale(strip.gamma32(c[i]), k));
+  for (int i = 0; i < LED_COUNT; i++) ledOut[i] = c[i];
+  if (cfg.ledCount == 1) {
+    // starší deska s jedinou LED: aplikace kreslí na 5 „virtuálních“ LED, ukážeme tu nejjasnější
+    // (kulička vodováhy, ukazatel, efekt…) – jinak by svítila jen levá krajní
+    int best = 0, bestL = -1;
+    for (int i = 0; i < LED_COUNT; i++) {
+      int l = (int)((c[i] >> 16) & 255) + ((c[i] >> 8) & 255) + (c[i] & 255);
+      if (l > bestL) { bestL = l; best = i; }
+    }
+    strip.setPixelColor(0, rgbScale(strip.gamma32(c[best]), k));
+    for (int i = 1; i < LED_COUNT; i++) strip.setPixelColor(i, 0);
+  } else {
+    for (int i = 0; i < LED_COUNT; i++)
+      strip.setPixelColor(i, rgbScale(strip.gamma32(c[i]), k));   // gama na barvu, jas lineárně
   }
   strip.show();
 }

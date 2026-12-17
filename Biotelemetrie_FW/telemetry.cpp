@@ -123,6 +123,7 @@ static void applyCmd(const char *k, char *v) {
   else if (!strcmp(k, "lrel")) { ledsRemote(0); return; }   // vrátit LED desce
   else if (!strcmp(k, "bri")) cfg.ledBright = constrain(iv, 5, 100);
   else if (!strcmp(k, "spd")) cfg.ledSpeed = constrain(iv, 0, 4);
+  else if (!strcmp(k, "ledn")) { cfg.ledCount = iv == 1 ? 1 : LED_COUNT; settingsSaveLater(); }   // počet LED na desce (1 = starší)
   else if (!strcmp(k, "col")) { cfg.ledColor = strtoul(v, nullptr, 16) & 0xFFFFFF; cfg.ledEffect = 17; ledsRemote(2); }
   else if (!strcmp(k, "vib")) vibrate(constrain(iv, 20, 1500));
   else if (!strcmp(k, "beep")) tonePlay(constrain(iv, 100, 5000), 150, 70);

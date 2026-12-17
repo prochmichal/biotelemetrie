@@ -63,6 +63,7 @@ struct Settings {
   uint32_t gameBest[20];  // rekordy her v aplikaci Hry (index = id hry v games.h)
   uint8_t  tiltInvert;    // otočení os MPU6050: bit1 = osa vlevo-vpravo (X), bit2 = nahoru-dolů (Y); 1 = starší "obě"
   uint8_t  imuCfgVer;     // verze uložení os MPU (IMU_CFG_VER); starší nastavení převede imuMigrateSettings()
+  uint8_t  ledCount;      // LED WS2812 na desce: 5 (nová deska) nebo 1 (starší deska); řetěz LED nejde přečíst
 };
 #define IMU_CFG_VER 0xA1   // od FW po 2.3: nová výchozí orientace modulu, nula před invertováním os
 extern Settings cfg;

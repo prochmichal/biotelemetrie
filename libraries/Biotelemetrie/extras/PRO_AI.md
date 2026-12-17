@@ -36,7 +36,7 @@ Učím se programovat v **Arduino IDE** výukovou desku **Biotelemetrie**. Pros�
 | `FinTouch` | 4 | dotyková plôška kolem PPG senzoru | `touchRead(FinTouch)`, s prstem hodnota klesne; v `setup()` nejdřív `touchSetCycles(0x4000, 0x0800)` – pak bez prstu ~120, s prstem o 10–40 % méně (bez toho jen ~30) |
 | `Vibrator` | 2 | vibrační motorek (`LED_BUILTIN` na této desce není – GPIO2 je motorek) | `digitalWrite(Vibrator, HIGH)`; aby šel cítit, aspoň ~80 ms |
 | `PiezoBuzz` | 13 | piezo bzučák | `tone(PiezoBuzz, 880, 100)` |
-| `WS2812` | 27 | 5 RGB LED WS2812B (0 = vlevo … 4 = vpravo) | knihovna Adafruit NeoPixel |
+| `WS2812` | 27 | 5 RGB LED WS2812B (0 = vlevo … 4 = vpravo); **starší desky mají jen jednu** (index 0) | knihovna Adafruit NeoPixel |
 | `PPG` | 39 | signál PPG (pulz z prstu) | `analogReadMilliVolts(PPG)` nebo `ppg.signal()` |
 | `PPG_R`, `PPG_IR` | 15, 14 | červená / infračervená LED PPG senzoru | `digitalWrite(PPG_R, HIGH)` nebo `ppg.svetlo(PPG_CERVENA)` |
 | `BioAmp` | 36 | signál EKG/EMG ze zesilovače | `analogReadMilliVolts(BioAmp)`; EKG/EMG se volí propojkami SV2 |
@@ -62,7 +62,7 @@ a `u8g2.print()` po `enableUTF8Print()` (nebo `drawUTF8`). Souřadnice y textu =
 ## 5 RGB LED – WS2812B na `WS2812` (GPIO27), knihovna **Adafruit NeoPixel**
 ```cpp
 #include <Adafruit_NeoPixel.h>
-Adafruit_NeoPixel pixels(5, WS2812, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel pixels(5, WS2812, NEO_GRB + NEO_KHZ800);   // starší deska: svítí jen pixel 0
 // setup: pixels.begin(); pixels.setBrightness(40);      // LED jsou velmi jasné
 // pixels.setPixelColor(0, pixels.Color(255, 0, 0)); pixels.show();
 ```

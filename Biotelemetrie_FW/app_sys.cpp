@@ -133,11 +133,12 @@ class SettingsApp : public App {
   int sel = 0;
   float selY = 0, scroll = 0;
   bool confirmReset = false;
-  static const int N = 14;
+  static const int N = 15;
   const char *label(int i) {
     static const char *const L[N] = {"Jas LED", "Kontrast displeje", "Zvuky", "Vibrace", "Pípání tepu", "Citlivost dotyku",
                                      "Kalibrovat dotyk", "LED v menu", "Spořič displeje", "Sériový plotter",
-                                     "Vynulovat MPU6050", "IMU horizontální", "IMU vertikální", "Obnovit výchozí"};
+                                     "Vynulovat MPU6050", "IMU horizontální", "IMU vertikální", "LED na desce",
+                                     "Obnovit výchozí"};
     return L[i];
   }
   void value(int i, char *b, size_t n) {
@@ -156,7 +157,8 @@ class SettingsApp : public App {
       case 10: snprintf(b, n, imu.present ? "" : "chybí"); break;
       case 11: snprintf(b, n, (cfg.tiltInvert & 2) ? "invert" : "normal"); break;    // vlevo-vpravo (roll)
       case 12: snprintf(b, n, (cfg.tiltInvert & 4) ? "invert" : "normal"); break;    // nahoru-dolů (pitch)
-      case 13: snprintf(b, n, confirmReset ? "znovu!" : ""); break;
+      case 13: snprintf(b, n, "%u", cfg.ledCount); break;
+      case 14: snprintf(b, n, confirmReset ? "znovu!" : ""); break;
     }
   }
   void change(int i) {
@@ -184,11 +186,18 @@ class SettingsApp : public App {
         uiToast((cfg.tiltInvert & 4) ? "IMU vertikální: invert" : "IMU vertikální: normal", 1400);
         break;
       case 13:
+        cfg.ledCount = cfg.ledCount == 1 ? LED_COUNT : 1;
+        uiToast(cfg.ledCount == 1 ? "LED na desce: 1 (starší deska)" : "LED na desce: 5", 1600);
+        break;
+      case 14: {
         if (!confirmReset) { confirmReset = true; return; }
-        settingsDefaults(); settingsSave(); u8g2.setContrast(cfg.contrast); touchApplySensitivity();
+        uint8_t ledN = cfg.ledCount;   // počet LED je vlastnost desky, výchozí nastavení ho nemění
+        settingsDefaults(); cfg.ledCount = ledN;
+        settingsSave(); u8g2.setContrast(cfg.contrast); touchApplySensitivity();
         uiToast("Výchozí nastavení");
         confirmReset = false;
         return;
+      }
     }
     confirmReset = false;
     settingsSaveLater();

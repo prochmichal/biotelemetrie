@@ -63,6 +63,7 @@ void settingsDefaults() {
   // jednobodová kalibrace změnou měřítka R (kotva 110 % při R = 0): mediány tří přiložení prstu
   // 0,88 / 1,08 / 0,97 -> střed R0 = 0,976 odpovídá 98 % (rozptyl přiložení +-1 %)
   cfg.spo2K = 12.0f / 0.976f;
+  cfg.ledCount = LED_COUNT;
   imuDefaultRotation();             // modul GY-521 stojí v SV12 kolmo k desce (viz imu.cpp)
   cfg.imuCfgVer = IMU_CFG_VER;
 }
@@ -82,6 +83,7 @@ void settingsLoad() {
     if (len < offsetof(Settings, imuCfgVer) + 1) cfg.imuCfgVer = 0;
   }
   if (!(cfg.spo2K > 3 && cfg.spo2K < 40)) cfg.spo2K = 12.0f / 0.976f;
+  if (cfg.ledCount != 1 && cfg.ledCount != LED_COUNT) cfg.ledCount = LED_COUNT;   // starší uložení: 0 z výplně
   if (cfg.tiltInvert == 1) cfg.tiltInvert = 2 | 4;   // dřívější jeden přepínač otáčel obě osy
   if (loaded && cfg.imuCfgVer != IMU_CFG_VER) {      // osy MPU uložené starším FW
     imuMigrateSettings();
