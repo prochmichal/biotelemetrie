@@ -6,7 +6,7 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | Potřebuju… | Kde |
 |---|---|
 | vrátit na desku demo | podržet **BOOT 10 s**, nebo [webová obnova desky](https://prochmichal.github.io/biotelemetrie/) |
-| naučit se programovat desku | [kurz: 20 lekcí od LED po vlastní demo](libraries/Biotelemetrie/examples/Lekce/README.md) |
+| naučit se programovat desku | [Výuka a lekce: 20 lekcí od LED po vlastní demo](#výuka-a-lekce) |
 | napsat vlastní program | knihovna [Biotelemetrie.zip](https://github.com/prochmichal/biotelemetrie/releases/latest/download/Biotelemetrie.zip) + [oficiální knihovny](#potřebné-knihovny) |
 | programovat s pomocí AI | [popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md) |
 | pochopit zapojení desky | [popis desky, pinů a propojek](docs/README.md) |
@@ -81,13 +81,6 @@ Knihovna Biotelemetrie přidává jen to, co je pro desku zvláštní: názvy pi
 heslo ke školní WiFi, převod os MPU6050 (`osyDesky`, `naklonX`, `naklonY`) a tep z PPG (`ppg.tep()`).
 Příklady: *File → Examples → Biotelemetrie* (Displej, Ledky, Naklon, Tep, VseNaDesce, SkolniWifi).
 
-### Kurz: 20 lekcí
-
-[Kurz programování desky](libraries/Biotelemetrie/examples/Lekce/README.md) vede od rozsvícení LED
-přes displej, akcelerometr, tep a EKG až k WiFi, hře a vlastnímu demu s menu. Každá lekce má
-motivační zadání, postup po krocích a úkoly; programy jsou v Arduino IDE v
-*Soubor → Příklady → Biotelemetrie → Lekce*.
-
 ### Programování s AI
 
 Do AI (ChatGPT, Claude, Copilot…) nejdřív vlož **[popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md)**
@@ -111,6 +104,59 @@ void setup() {
 ```
 
 Ve vlastním programu proto nepojmenovávej proměnné `heslo` ani `sit`.
+
+## Výuka a lekce
+
+Kurz o **20 lekcích** vede od rozsvícení první LED přes displej, akcelerometr, tep a EKG až k WiFi,
+hře a vlastnímu demu s menu. Každá lekce začíná motivačním zadáním, vysvětlí, jak věc funguje,
+a program staví **po krocích**; na konci jsou úkoly ★ až ★★★. Hotové programy jsou v Arduino IDE
+v *Soubor → Příklady → Biotelemetrie → Lekce* – nejdřív si ale zkus program napsat sám.
+
+Postupuj popořadě, každá lekce stojí na těch předchozích. Přehled kurzu s návodem, jak s ním
+pracovat: [Kurz: programujeme desku Biotelemetrie](libraries/Biotelemetrie/examples/Lekce/README.md).
+
+### Základy
+| # | Lekce | Naučíš se |
+|---|---|---|
+| 01 | [Rozsviť LED](libraries/Biotelemetrie/examples/Lekce/L01_LED/README.md) | `setup` a `loop`, výstup a vstup, `if` |
+| 02 | [Blikání](libraries/Biotelemetrie/examples/Lekce/L02_Blikani/README.md) | `delay()`, měření času `millis()` |
+| 03 | [Tlačítka](libraries/Biotelemetrie/examples/Lekce/L03_Tlacitka/README.md) | stav, stisk jen jednou, odrušení zákmitů |
+| 04 | [Měříme napětí](libraries/Biotelemetrie/examples/Lekce/L04_Analog/README.md) | analogový vstup, Sériový monitor |
+| 05 | [Zvuky](libraries/Biotelemetrie/examples/Lekce/L05_Bzucak/README.md) | `tone()`, pole, cyklus `for`, melodie |
+
+### Světlo a dotek
+| # | Lekce | Naučíš se |
+|---|---|---|
+| 06 | [Barevné LED](libraries/Biotelemetrie/examples/Lekce/L06_RGB_LED/README.md) | RGB LED WS2812, knihovna Adafruit NeoPixel |
+| 07 | [Světelné efekty](libraries/Biotelemetrie/examples/Lekce/L07_Efekty/README.md) | vlastní funkce, animace, duha |
+| 08 | [Vibrace](libraries/Biotelemetrie/examples/Lekce/L08_Haptika/README.md) | haptika, vzory vibrací, PWM |
+| 09 | [Dotykové tlačítko](libraries/Biotelemetrie/examples/Lekce/L09_Dotyk/README.md) | `touchRead()`, kalibrace, hystereze |
+
+### Displej a pohyb
+| # | Lekce | Naučíš se |
+|---|---|---|
+| 10 | [Displej: text](libraries/Biotelemetrie/examples/Lekce/L10_Displej_text/README.md) | U8g2, čeština na displeji, čísla |
+| 11 | [Displej: grafika](libraries/Biotelemetrie/examples/Lekce/L11_Displej_grafika/README.md) | čáry, tvary, ukazatele, animace |
+| 12 | [Akcelerometr](libraries/Biotelemetrie/examples/Lekce/L12_Akcelerometr/README.md) | MPU6050, osy desky, zrychlení |
+| 13 | [Vodováha](libraries/Biotelemetrie/examples/Lekce/L13_Vodovaha/README.md) | náklon, kulička na displeji |
+
+### Biosignály
+| # | Lekce | Naučíš se |
+|---|---|---|
+| 14 | [Sériový plotter](libraries/Biotelemetrie/examples/Lekce/L14_Plotter/README.md) | grafy v počítači, pravidelné vzorkování, filtr |
+| 15 | [Tep z prstu](libraries/Biotelemetrie/examples/Lekce/L15_Tep/README.md) | PPG, tepová frekvence, srdce na displeji |
+| 16 | [EKG a EMG](libraries/Biotelemetrie/examples/Lekce/L16_EKG_EMG/README.md) | elektrody, filtry, práh, komparátor |
+
+### Komunikace a aplikace
+| # | Lekce | Naučíš se |
+|---|---|---|
+| 17 | [WiFi a web](libraries/Biotelemetrie/examples/Lekce/L17_WiFi/README.md) | školní WiFi, vlastní webová stránka |
+| 18 | [Živá data v prohlížeči](libraries/Biotelemetrie/examples/Lekce/L18_Web_graf/README.md) | JSON, graf v prohlížeči, ovládání z mobilu |
+| 19 | [Hra: Lovec srdíček](libraries/Biotelemetrie/examples/Lekce/L19_Hra/README.md) | herní smyčka, náklon jako ovladač, skóre |
+| 20 | [Menu a vlastní demo](libraries/Biotelemetrie/examples/Lekce/L20_Menu/README.md) | stavový automat, menu, spojení všeho dohromady |
+
+> **Bezpečnost:** elektrody (lekce 16) připojuj jen k desce napájené z notebooku na baterii nebo
+> z powerbanky. Deska je učební pomůcka, ne zdravotnický prostředek.
 
 ## Návrat do dema: BOOT 10 sekund
 
