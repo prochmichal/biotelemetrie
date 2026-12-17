@@ -164,6 +164,11 @@ pracovat: [Kurz: programujeme desku Biotelemetrie](libraries/Biotelemetrie/examp
    Průběh ukazuje na displeji a na LED.
 3. Po stažení se demo samo spustí.
 
+Když deska po 10 s jen **3× krátce blikne** (modrá LED na DevKitu) a zabzučí, **záchranný firmware
+v ní chybí** – deska ještě nedostala celé vydání. Nahraj ho jednou
+[webovou obnovou desky](https://prochmichal.github.io/biotelemetrie/) (nebo vyučující nástrojem
+`tools/nahraj_desky.py`); od té doby už BOOT 10 s funguje.
+
 V obnově: **BTN1** = nastavit WiFi mobilem, **BTN2** = vrátit se k původnímu programu.
 Když deska žádnou známou WiFi nenajde, vytvoří vlastní síť `Biotelemetrie-XXXX`.
 Připoj se k ní mobilem a na adrese 192.168.4.1 vyber síť a zadej heslo. Deska si síť zapamatuje.

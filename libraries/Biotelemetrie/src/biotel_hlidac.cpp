@@ -109,7 +109,7 @@ void watchTask(void *) {
       restartPoPusteni();
     }
     esp_rom_printf("[Biotelemetrie] zachranny firmware na desce neni - pouzij webovou obnovu\n");
-    buzz(3, 80);
+    buzz(3, 200);   // 3 zřetelné pulzy (motorek i modrá LED na IO2): obnova v desce chybí
   }
 }
 
