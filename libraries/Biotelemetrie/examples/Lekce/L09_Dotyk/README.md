@@ -194,14 +194,74 @@ Dokud prst držíš, svítí pod ním červená LED. Celý program je v `L09_Dot
 5. ★★★ Pojistka proti náhodnému dotyku: světlo ať jde přepnout jen tehdy, když zároveň držíš `BTN1`
    – jako u infuzní pumpy, kde se důležitá volba musí potvrdit.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program, který rozliší krátký a dlouhý dotyk na plošce FinTouch: krátký dotyk přepne barvu
-> 5 RGB LED, dotyk delší než 1 sekunda je zhasne. Použij kalibraci klidové hodnoty při startu
-> a hysterezi.“
+## AI jako pomocník
+AI ti s kódem ráda pomůže, ale **jak program funguje, musíš pochopit ty**. Úkoly nejdřív zkus
+sám. AI se hodí na vysvětlení, nápovědu a kontrolu – ne na hotová řešení. Nevěř jí naslepo:
+plete se, a často velmi sebejistě.
 
-Zkontroluj, že AI v `setup()` volá `touchSetCycles(0x4000, 0x0800)` a že práh není pevné číslo,
-ale počítá se z klidové hodnoty.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Co je hystereze a proč dotykové tlačítko potřebuje dva prahy místo jednoho? Vysvětli to jednoduše.“
+
+Vysvětlení si ověř pokusem: v programu z kroku 4 nastav oba prahy stejně (`0.93` přepiš na `0.88`)
+a plošky se dotýkej jen zlehka, nebo k ní pomalu přibližuj prst. Problikává LED? Pak vrať `0.93`
+a zkus totéž. Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód s dotykem, zkontroluj:
+- že v `setup()` volá `touchSetCycles(0x4000, 0x0800)` – bez toho jsou hodnoty jen kolem 30,
+- že práh počítá z klidové hodnoty změřené při startu – pevné číslo z příkladu na internetu
+  (třeba `< 40`) na této desce nefunguje,
+- že dotyk pozná podle **poklesu** hodnoty (`<`),
+- že má dva prahy (hysterezi), jinak stav při lehkém dotyku problikává.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „Dokud se dotýkám plošky FinTouch, ať svítí
+červená LED PPG_R. Použij kalibraci a hysterezi.“ Nahraje se, ale nedělá, co má. Než rozbalíš
+řešení, zkus říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+
+float klid = 0;
+bool dotyk = false;
+
+void setup() {
+  pinMode(PPG_R, OUTPUT);
+  touchSetCycles(0x4000, 0x0800);
+  touchRead(FinTouch);                  // první měření zahoď
+  delay(50);
+  float soucet = 0;
+  for (int i = 0; i < 20; i++) {        // kalibrace bez prstu
+    soucet = soucet + touchRead(FinTouch);
+    delay(10);
+  }
+  klid = soucet / 20;
+}
+
+void loop() {
+  int hodnota = touchRead(FinTouch);
+  if (!dotyk && hodnota > klid * 1.12) {           // dotyk začne nad 112 % klidu
+    dotyk = true;
+  } else if (dotyk && hodnota < klid * 1.07) {     // skončí pod 107 %
+    dotyk = false;
+  }
+  digitalWrite(PPG_R, dotyk);
+}
+```
+<details><summary>Řešení</summary>
+
+LED se nerozsvítí, ať se plošky dotýkáš jakkoli. Program čeká, že hodnota při dotyku **stoupne**
+nad 112 % klidu. Na desce Biotelemetrie (čip ESP32) ale hodnota s prstem **klesá** – to už znáš
+z kroku 1. Správně je:
+```cpp
+  if (!dotyk && hodnota < klid * 0.88) {           // dotyk začne pod 88 % klidu
+    dotyk = true;
+  } else if (dotyk && hodnota > klid * 0.93) {     // skončí nad 93 %
+    dotyk = false;
+  }
+```
+AI míchá příklady pro různé čipy: u novějších ESP32-S2 a ESP32-S3 hodnota při dotyku opravdu
+roste. Zbytek programu je napsaný pěkně – kalibrace i dva prahy. Proto ověřuj každou podmínku,
+i když kód vypadá profesionálně.
+</details>
 
 ## Co dál
 ← [Lekce 08 – Vibrace](../L08_Haptika/README.md)

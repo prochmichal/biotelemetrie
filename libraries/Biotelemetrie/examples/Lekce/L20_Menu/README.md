@@ -186,14 +186,81 @@ seznam se při pohybu posouvá. Úklid při odchodu (zhasnutí LED) zařídí `p
 5. ★★★ Přidej do menu hru Lovec srdíček z lekce 19. Obsah jejího `loop()` přesuň do funkce
    `appHra()`, start hry dej na dotyk plošky a BTN1 nech pro návrat do menu.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md), pak celý svůj program
-a napiš například:
-> „Tohle je moje demo pro desku Biotelemetrie s menu (stavový automat enum + switch).
-> Přidej aplikaci Stopky: BTN2 je spustí a zastaví, dotyk plošky je vynuluje. Drž se stejného
-> postupu: nový stav v enum, název v NAZVY, funkce appStopky() bez delay() a řádek ve switch.“
+## AI jako pomocník
+Tvoje demo je největší program kurzu – a právě tady se AI hodí nejvíc: zkontroluje strukturu,
+vysvětlí cizí kód a pomůže najít chybu. Demo je ale **tvoje**: každý řádek musíš umět vysvětlit,
+i ten, se kterým ti pomohla AI. Novou aplikaci zkus nejdřív napsat sám podle kroku 6 a AI ber jako
+recenzenta, ne jako autora. Plete se – a v dlouhém programu se její chyba hledá o to hůř.
 
-AI teď dostane jasná pravidla, jak se do tvého programu přidávají aplikace – a ty jim rozumíš taky.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč se krátký stisk tlačítka pozná až ve chvíli, kdy tlačítko pustím? A k čemu je ve funkci
+> `aktualizuj()` proměnná `dlouheHotovo`?“
+
+Vysvětlení si ověř pokusem: v menu podrž BTN1 asi 2 sekundy a pak ho pusť – posune se výběr?
+A když jen ťukneš? Pak spusť aplikaci a podrž BTN1: vrátíš se do menu po 0,7 s, nebo až když
+tlačítko pustíš? Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že každý `case` ve `switch` končí `break` – jinak program „propadne“ do další aplikace,
+- že nová aplikace je v `enum` i v `NAZVY` na **stejném místě** a má svůj řádek ve `switch`,
+- že aplikace neblokuje (žádný `delay()` ani čekací `while`) a že po odchodu z ní nic nezůstane
+  zapnuté – co aplikace zapne (LED, vibrace, tón, světlo PPG), musí `prepni()` uklidit,
+- že na tlačítka reaguje událostmi (`btn2.stisk`, `btn1.kratky`), ne `digitalRead(…) == LOW` –
+  to platí v každém průchodu `loop()`, dokud tlačítko držíš.
+
+**Najdi chybu.** Na zadání „přidej aplikaci Stopky: BTN2 je spustí a zastaví, dotyk plošky je
+vynuluje“ AI upravila tvoje demo. Tady jsou jen změněné a nové řádky – zbytek je stejný jako
+v `L20_Menu.ino`. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys
+změnil.
+```cpp
+enum Stav { MENU, STOPKY, TEP, VODOVAHA, SVETLA, REAKCE };
+const char *NAZVY[] = { "Tep", "Vodováha", "Světla", "Reakce", "Stopky" };
+
+bool stopkyBezi = false;
+unsigned long stopkyStart = 0, stopkyCas = 0;   // stopkyCas = naměřený čas [ms]
+
+void appStopky() {
+  if (digitalRead(BTN2) == LOW) {               // BTN2 = start / stop
+    stopkyBezi = !stopkyBezi;
+    if (stopkyBezi) stopkyStart = millis() - stopkyCas;
+  }
+  if (dotykStisk) {                             // dotyk plošky = vynulovat
+    stopkyCas = 0;
+    stopkyStart = millis();
+  }
+  if (stopkyBezi) stopkyCas = millis() - stopkyStart;
+
+  if (!novySnimek()) return;
+  u8g2.clearBuffer();
+  nadpis("Stopky");
+  u8g2.setFont(u8g2_font_helvB14_te);
+  String text = String(stopkyCas / 1000.0, 2) + " s";
+  naStred(text.c_str(), 40);
+  u8g2.sendBuffer();
+}
+
+// ve switch v loop():
+    case STOPKY:   appStopky();                     break;
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. `STOPKY` je v `enum` na druhém místě, ale v `NAZVY` na posledním. Menu spouští
+   `(Stav)(vybrano + 1)`, takže položka „Tep“ spustí Stopky, „Vodováha“ Tep… a „Stopky“ Reakci.
+   Nový stav patří na **konec** `enum`, ve stejném pořadí jako v `NAZVY`:
+   `enum Stav { MENU, TEP, VODOVAHA, SVETLA, REAKCE, STOPKY };`
+2. `digitalRead(BTN2) == LOW` platí v **každém** průchodu `loop()`, dokud tlačítko držíš – a za
+   jeden stisk jich proběhne hodně. Stopky se tak náhodně spustí, nebo zase zastaví. Použij
+   událost, kterou demo už má: `if (btn2.stisk)`.
+
+AI chybu dělá, protože program vidí po kouscích: Stopky „logicky“ dá na začátek a neohlídá, že
+pořadí musí sedět s jiným řádkem o kus dál. Proto je postup o čtyřech krocích z kroku 6 tak důležitý.
+</details>
+
+**Recenze.** Až budeš mít své demo hotové, vlož ho do AI (spolu s popisem desky) a požádej
+o recenzi: co je nepřehledné, kde může být chyba, co by šlo napsat jednodušeji. U každého návrhu
+se pak rozhodni sám: Má AI pravdu? Ověř to na desce. Návrh, kterému nerozumíš, do programu nedávej.
 
 ## Co dál
 ← [Lekce 19 – Hra: Lovec srdíček](../L19_Hra/README.md)

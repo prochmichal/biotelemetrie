@@ -176,12 +176,63 @@ Ze `setup()` smaž `setBrightness` a v bloku `if (prekreslit)` nastav jas **pře
    rozsviť 0 až 5 LED. S prstem na senzoru bude ukazatel poskakovat s tepem.
 5. ★★★ Při každé změně barvy ať deska pípne (lekce 05) – každá barva jiným tónem.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program, který podle napětí na pinu PPG rozsvítí 0 až 5 LED WS2812 jako ukazatel úrovně:
-> první tři LED zeleně, čtvrtou oranžově a pátou červeně. Použij knihovnu Adafruit NeoPixel a jas 30.“
+## AI jako pomocník
+AI ti pomůže rychle, ale **porozumět programu musíš sám**. Úkoly nejdřív zkus bez ní. Pak ji
+klidně požádej o vysvětlení, nápovědu nebo kontrolu – jen ne o hotové řešení. A nevěř jí
+naslepo: dělá chyby a tváří se přitom, že je všechno v pořádku.
 
-Než program nahraješ, zkontroluj, že jas není nad 60 a že po nastavení barev volá `pixels.show()`.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč v knihovně Adafruit NeoPixel příkaz `setPixelColor()` LED ještě nerozsvítí a je potřeba zavolat `pixels.show()`? Jak se barvy dostanou do pěti LED po jediném drátu?“
+
+Vysvětlení si ověř pokusem: v programu z kroku 2 vlož za každý `setPixelColor()` řádek
+`delay(1000);` a `pixels.show()` nech jen jeden na konci. Rozsvítí se LED postupně, nebo všechny
+naráz? Pak přidej `pixels.show();` za každý `setPixelColor()`. Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód pro RGB LED, zkontroluj:
+- že používá knihovnu **Adafruit NeoPixel** – AI ráda sáhne po FastLED, která má úplně jiné příkazy,
+- že pořadí barev je `NEO_GRB`,
+- že jas (`setBrightness`) není nad 60,
+- že po nastavení barev volá `pixels.show()`.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „Semafor: dvě LED vlevo zeleně, prostřední
+oranžově, dvě vpravo červeně“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč
+– a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+#include <Adafruit_NeoPixel.h>
+
+Adafruit_NeoPixel pixels(5, WS2812, NEO_RGB + NEO_KHZ800);
+
+void setup() {
+  pixels.begin();
+  pixels.setBrightness(30);
+  pixels.setPixelColor(0, pixels.Color(0, 255, 0));     // zelená
+  pixels.setPixelColor(1, pixels.Color(0, 255, 0));     // zelená
+  pixels.setPixelColor(2, pixels.Color(255, 160, 0));   // oranžová
+  pixels.setPixelColor(3, pixels.Color(255, 0, 0));     // červená
+  pixels.setPixelColor(4, pixels.Color(255, 0, 0));     // červená
+  pixels.show();
+}
+
+void loop() {
+}
+```
+<details><summary>Řešení</summary>
+
+Vlevo svítí červená, vpravo zelená a uprostřed místo oranžové žlutozelená. Čip v LED WS2812B čeká
+barvy v pořadí **G-R-B** (zelená, červená, modrá). S `NEO_RGB` mu knihovna pošle červenou tam,
+kde čeká zelenou, a naopak. Modrá zůstává na svém místě, takže u modré si chyby ani nevšimneš.
+Správně je:
+```cpp
+Adafruit_NeoPixel pixels(5, WS2812, NEO_GRB + NEO_KHZ800);
+```
+AI zvolí `NEO_RGB`, protože u „RGB LED“ to zní logicky a některé LED pásky to tak opravdu mají.
+U přístroje by to byla nebezpečná chyba: stav „v pořádku“ by svítil jako alarm.
+</details>
+
+**Porovnej.** Až sám vyřešíš úkol 2 (přechod z červené do modré), nech si od AI napsat její verzi
+a porovnej je. Čím se liší? Která se ti čte líp? Dělá ta od AI opravdu totéž?
 
 ## Co dál
 ← [Lekce 05 – Zvuky](../L05_Bzucak/README.md)

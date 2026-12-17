@@ -76,11 +76,49 @@ Teď LED svítí a stiskem horního tlačítka zhasne. Celý program je v `L01_L
 3. ★★ Druhé tlačítko `BTN2` ať rozsvítí infračervenou LED a `BTN1` červenou.
 4. ★★★ Rozsviť LED jen tehdy, když jsou stisknutá **obě** tlačítka naráz (operátor `&&`).
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program, který rozsvítí červenou LED PPG, když stisknu BTN1, a infračervenou, když stisknu BTN2.“
+## AI jako pomocník
+AI ti s programováním pomůže – ale **program musíš rozumět ty**. Úkoly zkus nejdřív sám.
+AI používej na vysvětlení, nápovědu a kontrolu, ne na hotová řešení. A nevěř jí naslepo:
+plete se, a často velmi sebejistě.
 
-Než program nahraješ, přečti si ho a zkus říct, co který řádek dělá.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč u tlačítka BTN1 na desce Biotelemetrie znamená stisk `LOW`, a ne `HIGH`? Vysvětli to jednoduše.“
+
+Vysvětlení si ověř pokusem: vypiš si stav tlačítka (`digitalRead(BTN1)`) do LED a sleduj, kdy svítí.
+Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že nepoužívá `LED_BUILTIN` ani pin 2 jako „vestavěnou LED“ – u desky ESP32 Dev Module `LED_BUILTIN`
+  neexistuje (překlad skončí chybou) a na pinu 2 je na desce Biotelemetrie vibrační motorek,
+- že tlačítko čte správně: **stisk = `LOW`**,
+- že nechala řádek `#include <Biotelemetrie.h>` a používá názvy pinů z desky (`PPG_R`, `BTN1`).
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „LED ať svítí, dokud držím BTN1“. Nahraje se,
+ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+
+void setup() {
+  pinMode(PPG_R, OUTPUT);
+  pinMode(BTN1, INPUT);
+}
+
+void loop() {
+  if (digitalRead(BTN1) == HIGH) {
+    digitalWrite(PPG_R, HIGH);
+  } else {
+    digitalWrite(PPG_R, LOW);
+  }
+}
+```
+<details><summary>Řešení</summary>
+
+Na desce je u tlačítka odpor do 3,3 V, takže v klidu pin čte `HIGH` a **stisk** ho stáhne na `LOW`.
+Podmínka `== HIGH` proto platí, když tlačítko stisknuté **není** – LED svítí přesně obráceně.
+Správně je `if (digitalRead(BTN1) == LOW)`. AI to často splete, protože na jiných deskách bývá
+tlačítko zapojené obráceně.
+</details>
 
 ## Co dál
 → [Lekce 02 – Blikání](../L02_Blikani/README.md): LED rozblikáme a naučíme se měřit čas.

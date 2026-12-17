@@ -165,13 +165,85 @@ Signál se po přiložení prstu 1–4 sekundy ustaluje, první pípnutí proto 
 5. ★★★ Spočítej tep sám z intervalu mezi svými údery (`60000 / (teď - posledniUder)`) a ukaž ho
    vedle `ppg.tep()`. Proč tvoje číslo víc skáče? (Nápověda: medián.)
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Pomocí ppg.tep() ukaž tep na displeji. Když je tep nad 100, ať LED svítí červeně a deska
-> jednou za 2 s krátce zavibruje. Když prst na senzoru neleží, ať je na displeji nápověda.“
+## AI jako pomocník
+Měření tepu je složité a AI ti může dobře vysvětlit, co se děje uvnitř knihovny. Ale **programu
+musíš rozumět ty**: úkoly zkus nejdřív sám a od AI chtěj vysvětlení, nápovědu nebo kontrolu.
+Funkce `ppg` má jen tahle deska, takže si je AI ráda domýšlí – a tváří se přitom jistě.
 
-Zkontroluj, že AI nečte pin `PPG` sama přes `analogRead`, když běží `ppg.tep()` – má použít
-`ppg.signal()`.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Jak může `ppg.tep()` měřit tep, i když můj `loop()` zrovna dělá něco jiného, třeba kreslí
+> na displej? Co je to úloha (task), která běží na pozadí?“
+
+Vysvětlení si ověř pokusem: do programu z kroku 1 přidej na konec `loop()` řádek `delay(300);`
+a polož prst na senzor. Měří se tep pořád? A jak by s takovým `delay()` vypadala křivka pulzu
+z lekce 14? Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že při běžícím `ppg.tep()` nečte pin `PPG` sama přes `analogRead` – správně je `ppg.signal()`,
+- že počítá s tím, že `ppg.tep()` vrací **0**, dokud tep není změřený – nula není „pomalý tep“,
+- že `tone(…, ms)` volá jen při události (úder, změna), ne v každém průchodu `loop()` – v jádře 3.x
+  se tóny řadí do fronty,
+- že nepoužívá funkce, které knihovna nemá (třeba `ppg.spo2()`) – co knihovna umí, najdeš
+  v `Biotelemetrie.h`.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „ukaž tep na displeji, a když je pod 50 nebo nad
+120, ať se objeví Pozor! a deska pípne“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus
+říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+#include <U8g2lib.h>
+
+U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+
+void setup() {
+  u8g2.begin();
+  u8g2.enableUTF8Print();
+  u8g2.setFont(u8g2_font_6x12_te);
+  ppg.tep();                              // spustí měření tepu na pozadí
+}
+
+void loop() {
+  int tep = ppg.tep();
+
+  u8g2.clearBuffer();
+  u8g2.setCursor(0, 14);
+  u8g2.print("Tep: ");
+  u8g2.print(tep);
+  u8g2.print(" /min");
+  if (tep < 50 || tep > 120) {            // neobvyklý tep
+    u8g2.setCursor(0, 40);
+    u8g2.print("Pozor!");
+    tone(PiezoBuzz, 2000, 200);           // varovné pípnutí
+  }
+  u8g2.sendBuffer();
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. Dokud tep není změřený (prvních pár sekund, nebo když prst na senzoru neleží), vrací
+   `ppg.tep()` **0** – a 0 je menší než 50. Deska hlásí „Pozor!“ hned po zapnutí a pokaždé,
+   když prst zvedneš.
+2. `tone(PiezoBuzz, 2000, 200)` se volá v každém průchodu `loop()`. V jádře ESP32 3.x se tóny
+   s délkou řadí do fronty: deska pípá pořád, ještě dlouho potom, co je všechno v pořádku. A když
+   se fronta zaplní, `tone()` čeká a celý program se zpomalí.
+
+Oprava (nad `setup()` přidej `unsigned long posledniPip = 0;`):
+```cpp
+  bool pozor = tep > 0 && (tep < 50 || tep > 120);   // 0 = ještě nezměřeno
+  if (pozor) {
+    u8g2.setCursor(0, 40);
+    u8g2.print("Pozor!");
+    if (millis() - posledniPip >= 1000) {   // pípni nejvýš jednou za sekundu
+      posledniPip = millis();
+      tone(PiezoBuzz, 2000, 200);
+    }
+  }
+```
+Že 0 znamená „zatím nezměřeno“, je domluva knihovny desky – AI ji bez popisu desky nezná. A frontu
+tónů má až nové jádro ESP32, většina návodů na internetu je starší.
+</details>
 
 ## Co dál
 ← [Lekce 14 – Sériový plotter](../L14_Plotter/README.md)

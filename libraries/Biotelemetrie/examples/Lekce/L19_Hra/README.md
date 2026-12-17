@@ -152,12 +152,63 @@ Celá hra je v `L19_Hra.ino`. Zahraj si a zkus pokořit rekord!
 5. ★★★ Ulož rekord natrvalo, aby přežil vypnutí desky. Použij knihovnu `Preferences`
    (`#include <Preferences.h>`, `putInt("rekord", rekord)` a `getInt("rekord", 0)`).
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Mám hru Lovec srdíček pro desku Biotelemetrie (kód vložím níže). Přidej do ní lékárničku,
-> která padá zřídka a přidá život. Zachovej herní smyčku bez delay().“
+## AI jako pomocník
+Hra je už velký program a AI ti s ním umí pomoct: vysvětlí `struct` nebo `&`, poradí, jak kód
+rozdělit do funkcí, a pomůže hledat chybu, když se hra chová divně. Nech si ale hlavně radit –
+**každý řádek, který nahraješ, musíš umět vysvětlit**. Úkoly zkus nejdřív sám a co AI navrhne,
+ověř hraním. AI se plete sebejistě, i když „jen uklízí“ kód.
 
-Nebo si nech od AI poradit s nápadem na úplně novou hru ovládanou náklonem – a naprogramuj ji.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč se v herní smyčce posouvá předmět o `rychlost * dt`, a ne o pevný počet bodů za snímek?
+> Co by se stalo, kdyby se hra kreslila jen 12× za sekundu?“
+
+Vysvětlení si ověř pokusem: změň v hotové hře `SNIMEK_MS` z 33 na 80 (asi 12 snímků za sekundu).
+Hra víc cuká – padají ale srdíčka pořád stejně rychle? Změř, za kolik sekund srdíčko proletí
+displejem, před změnou a po ní. Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že ve hře není `delay()` – ani na vibraci, pípnutí nebo záblesk LED; efekty vypíná `millis()`,
+- že cykly přes pole jdou `i < MAX_PREDMETU`, ne `<=` – prvek s indexem `MAX_PREDMETU` v poli není,
+- že funkce, které mají změnit předmět v poli, dostávají odkaz (`Predmet &p`), ne kopii,
+- že srážka porovnává správné body: `kosikX` je **levý okraj** košíku, `p.x` **střed** předmětu
+  a y roste dolů.
+
+**Najdi chybu.** Tuhle funkci `posunPredmety()` napsala AI, když jsi ji požádal, ať hru „trochu
+uklidí“. Zbytek programu je stejný jako v `L19_Hra.ino`. Nahraje se, ale hrát se nedá. Než
+rozbalíš řešení, zkus říct proč – a co bys změnil.
+```cpp
+void posunPredmety(float dt) {
+  for (int i = 0; i <= MAX_PREDMETU; i++) {
+    Predmet p = predmety[i];
+    if (!p.aktivni) continue;
+    p.y += p.rychlost * dt;                           // dráha = rychlost × čas
+    bool vyskaKosiku = p.y + 4 >= KOSIK_Y && p.y <= KOSIK_Y + 4;
+    bool nadKosikem = p.x >= kosikX - 3 && p.x <= kosikX + KOSIK_SIRKA + 3;
+    if (vyskaKosiku && nadKosikem) chytil(p);
+    else if (p.y > 70) p.aktivni = false;             // propadlo pod displej
+    if (!hraBezi) return;                             // poslední život je pryč
+  }
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. `Predmet p = predmety[i];` vyrobí **kopii** předmětu. Posun `p.y += …` i `p.aktivni = false`
+   se zapíšou jen do kopie, která na konci průchodu cyklem zanikne. Předměty v poli se vůbec
+   nehýbou – visí nahoře a nedá se nic chytit. Správně je odkaz: `Predmet &p = predmety[i];`
+   (to `&` z kroku 4).
+2. `i <= MAX_PREDMETU` projde i `predmety[8]`, který neexistuje – pole má prvky 0 až 7. S kopií
+   se z té paměti „jen“ čte, ale po opravě první chyby by funkce zapisovala do cizí paměti a hra
+   by se chovala náhodně. Správně: `i < MAX_PREDMETU`.
+
+AI chybu dělá, protože v Pythonu nebo JavaScriptu `p = predmety[i]` opravdu pracuje s původním
+objektem – v C++ je to kopie. A „úklid“ od AI vždycky vyzkoušej, i když kód vypadá skoro stejně.
+</details>
+
+**Porovnej.** Až sám vyřešíš úkol 3 (srdíčko mimo košík ubere život), nech si od AI napsat její
+verzi. Co je jinak? Která je čitelnější? A ubere AI život jen za propadlé srdíčko – nebo omylem
+i za vir, kterému ses šikovně vyhnul?
 
 ## Co dál
 ← [Lekce 18 – Živá data v prohlížeči](../L18_Web_graf/README.md)

@@ -122,12 +122,81 @@ navíc svítí všech 5 LED zeleně a na displeji je nápis „Vodorovně“. Ce
    a dál zobrazuj `nx - nulaX`. Vodováha pak funguje i na šikmém stole. Tak se kalibrují i lékařské
    goniometry.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Udělej z desky goniometr: přilož ji na předloktí a na displeji velkým písmem ukaž úhel náklonu
-> `naklonY` ve stupních. Tlačítkem BTN1 ať se úhel vynuluje.“
+## AI jako pomocník
+Náklon je kus matematiky (úhly, `atan2`) a AI ji umí pěkně vysvětlit. Úkoly ale zkus nejdřív sám
+a od AI chtěj vysvětlení, nápovědu nebo kontrolu – ne hotové řešení. **Programu musíš rozumět ty.**
+A ověřuj na desce: AI často splete směr nebo osu, a sama to nepozná.
 
-Zkontroluj, že kulička nebo úhel jdou správným směrem. Když ne, AI nejspíš zapomněla na `osyDesky()`.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč náklon spočítaný z akcelerometru platí, jen když deska stojí nebo se hýbe pomalu? A co přesně
+> dělá filtr `MPU6050_BAND_10_HZ`?“
+
+Vysvětlení si ověř pokusem: polož desku s hotovým programem na stůl a rychle s ní posouvej sem
+a tam do stran – nenakláněj ji. Zůstane kulička v terčíku? Pak v `setup()` změň filtr na
+`MPU6050_BAND_260_HZ` a zkus to znovu. Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že `naklonX` a `naklonY` dostávají hodnoty **po** `osyDesky()` – a když AI počítá úhel sama
+  přes `atan2`, že i tam použije osy desky,
+- že výsledek `atan2` převádí z radiánů na stupně (`* RAD_TO_DEG`),
+- že směry sedí: `naklonX > 0` = pravý okraj níž, `naklonY > 0` = spodní okraj níž – a na displeji
+  y roste dolů,
+- že vibruje nebo pípá jen **jednou**, když deska do vodorovné polohy přijde (stav a hystereze),
+  ne v každém průchodu `loop()`.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „goniometr: ukaž velkým písmem, o kolik stupňů je
+deska nakloněná dopředu nebo dozadu“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct
+proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+#include <Adafruit_MPU6050.h>
+#include <U8g2lib.h>
+
+U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+Adafruit_MPU6050 mpu;
+
+void setup() {
+  u8g2.begin();
+  u8g2.enableUTF8Print();
+  mpu.begin();
+  mpu.setFilterBandwidth(MPU6050_BAND_10_HZ);
+}
+
+void loop() {
+  sensors_event_t a, g, temp;
+  mpu.getEvent(&a, &g, &temp);
+  float x = a.acceleration.x;
+  float y = a.acceleration.y;
+  float z = a.acceleration.z;
+  float uhel = atan2(y, z);               // náklon dopředu/dozadu
+
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_helvB18_te);
+  u8g2.setCursor(10, 40);
+  u8g2.print(uhel, 1);
+  u8g2.print("°");
+  u8g2.sendBuffer();
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. Úhel se počítá z os **modulu**, chybí `osyDesky()`. Modul stojí v konektoru kolmo k desce a je
+   otočený, takže `atan2(y, z)` z jeho os měří úplně jiný úhel, než chceš.
+2. `atan2` vrací úhel v **radiánech** (nejvýš asi 3,14), ne ve stupních.
+
+Obojí vyřeší knihovna desky:
+```cpp
+  osyDesky(x, y, z);                      // osy modulu -> osy desky
+  float uhel = naklonY(x, y, z);          // [°], > 0 = spodní okraj níž
+```
+AI chybu dělá, protože běžný modul MPU6050 leží naplocho a vzorec `atan2(y, z)` pro něj zhruba
+funguje. Že je na téhle desce modul otočený, ví jen z popisu desky – a i tak na to občas zapomene.
+</details>
+
+**Porovnej.** Až sám vyřešíš úkol 3 (parkovací senzor), nech si od AI napsat její verzi. Co je
+jinak? Která je čitelnější? A nepoužila AI na pípání `delay()` – kutálí se kulička pořád plynule?
 
 ## Co dál
 ← [Lekce 12 – Akcelerometr](../L12_Akcelerometr/README.md)

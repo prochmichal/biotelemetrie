@@ -218,14 +218,83 @@ Celý program je v `L16_EKG_EMG.ino`.
    obálka, kterou spočítal obvod na desce. Nastav práh tak, aby LED D5 svítila jen při stahu,
    a podle `BioINT` zapínej vibrace – svalový spínač skoro bez programu.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Vzorkuj EMG z BioAmp 500× za sekundu pomocí micros() a spočítej obálku (odečti pomalý průměr,
-> absolutní hodnota, vyhlazení). Když dvakrát rychle za sebou zatnu sval (do 0,5 s), přepni LED.
-> Do Sériového plotteru posílej jen každý 10. vzorek, plotter ukazuje jen 50 bodů.“
+## AI jako pomocník
+U biosignálů platí dvojnásob: **programu musíš rozumět ty**. AI neví, jak máš nastavené propojky
+ani jak jsou nalepené elektrody – a sebejistě ti napíše i nesmysl. Úkoly zkus nejdřív sám a od AI
+chtěj vysvětlení, nápovědu nebo kontrolu. A ať ti AI napíše cokoli: elektrody připojuj **jen
+k desce napájené z baterie** (notebook odpojený od nabíječky nebo powerbanka).
 
-Zkontroluj, že program nepoužívá `delay()` – vzorky by chyběly. A pamatuj: elektrody jen s deskou
-napájenou z baterie.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč u EMG nestačí spočítat obyčejný průměr signálu a musím nejdřív vzít absolutní hodnotu
+> (usměrnit)? Co je to obálka?“
+
+Vysvětlení si ověř pokusem: v programu z kroku 2 dočasně vynech `abs()`, tedy
+`sila = sila + ((mv - zaklad) - sila) * 0.02;`. Zatni pěst a sleduj v plotteru křivku `sila`.
+Roste se stahem jako předtím? Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že netvrdí, že režim přepne program: EKG/EMG volí **propojky SV2** (vždy všechny tři), surový
+  signál nebo obálku SV9 a vstup komparátoru SV10,
+- že vzorkuje pravidelně přes `micros()` (500 Hz) bez `delay()` a filtry počítá s **každým** vzorkem,
+- že filtr 50 Hz průměruje přesně jednu periodu sítě (20 ms): při 500 Hz je to 10 vzorků, při jiné
+  vzorkovací frekvenci jiný počet,
+- že čte komparátor správně: `digitalRead(BioINT) == LOW` = signál **nad** prahem, a práh nastavuje
+  `dacWrite(BioTHRS, 0–255)`, ne v milivoltech.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „při každém stahu svalu ať deska jednou pípne“.
+Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil. (Když ho
+budeš zkoušet, platí stejná pravidla bezpečnosti: deska jen na baterii.)
+```cpp
+#include <Biotelemetrie.h>
+
+const unsigned long PERIODA_US = 2000;    // 2 ms -> 500 vzorků za sekundu
+const int PRAH_SILY = 150;                // [mV] od této síly je sval stažený
+unsigned long posledniVzorek = 0;
+float zaklad = 1650;                      // klidová hodnota [mV]
+float sila = 0;                           // obálka EMG = síla stahu [mV]
+
+void setup() {
+  posledniVzorek = micros();
+}
+
+void loop() {
+  if (micros() - posledniVzorek >= PERIODA_US) {
+    posledniVzorek += PERIODA_US;
+    int mv = analogReadMilliVolts(BioAmp);
+    zaklad = zaklad + (mv - zaklad) * 0.002;
+    sila = sila + (abs(mv - zaklad) - sila) * 0.02;
+
+    if (sila > PRAH_SILY) {
+      tone(PiezoBuzz, 880, 60);           // stah -> pípni
+    }
+  }
+}
+```
+<details><summary>Řešení</summary>
+
+Vzorkování i obálka jsou v pořádku – chyba je v pípání. Podmínka `sila > PRAH_SILY` platí po
+**celou dobu** stahu, a protože se kontroluje s každým vzorkem, volá se `tone()` 500× za sekundu.
+V jádře 3.x se tóny řadí do fronty: deska pípá nepřetržitě a ještě dlouho po povolení svalu. Když je
+fronta plná, `tone()` navíc čeká – a pravidelné vzorkování se rozpadne. Pípnout se má jen na
+**začátku** stahu, se stavem a hysterezí jako v kroku 3:
+```cpp
+bool stah = false;                        // nad setup()
+...
+    if (!stah && sila > PRAH_SILY) {      // stah právě začal
+      stah = true;
+      tone(PiezoBuzz, 880, 60);
+    } else if (stah && sila < PRAH_SILY * 0.7) {
+      stah = false;                       // konec až pod 70 % prahu
+    }
+```
+AI chybu dělá, protože větu „když je sval stažený, pípni“ přeloží doslova na `if`. Rozdíl mezi
+stavem (sval je stažený) a událostí (stah právě začal) si musíš hlídat ty.
+</details>
+
+**Porovnej.** Až sám vyřešíš úkol 3 (svalový vypínač), nech si od AI napsat její verzi. Co je
+jinak? Která je čitelnější? A přepne AI vibrace jednou za stah – nebo vypínač „cvaká“ celou dobu,
+co sval držíš?
 
 ## Co dál
 ← [Lekce 15 – Tep z prstu](../L15_Tep/README.md)

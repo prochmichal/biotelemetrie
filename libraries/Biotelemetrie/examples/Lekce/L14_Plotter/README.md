@@ -151,14 +151,92 @@ Celý program je v `L14_Plotter.ino`.
 5. ★★★ Pošli do plotteru zrychlení X, Y, Z z lekce 12 (tři křivky, 25 bodů za sekundu). Ťukni
    prstem do desky a zkus filtrem `prumer10` ťuknutí vyhladit.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Vzorkuj PPG 250× za sekundu pomocí micros(), spočítej klouzavý průměr z 20 vzorků a pošli do
-> Sériového plotteru surový signál i průměr. Plotter ukazuje jen posledních 50 bodů, tak posílej
-> jen každý 10. vzorek.“
+## AI jako pomocník
+Plotter je skvělý pomocník i při práci s AI: hned vidíš, jestli program dělá to, co tvrdí. Úkoly
+zkus nejdřív sám a AI používej na vysvětlení, nápovědu a kontrolu. **Programu musíš rozumět ty** –
+AI se plete stejně sebejistě, jako když má pravdu.
 
-Poslední větu AI připomeň – jinak bude posílat všech 250 bodů za sekundu a v plotteru uvidíš jen
-pětinu sekundy.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč je pro pravidelné vzorkování lepší hlídat čas přes `micros()` a `posledniVzorek += PERIODA_US`,
+> než dát na konec `loop()` `delay(4)`? Vždyť 4 ms jsou 4 ms.“
+
+Vysvětlení si ověř pokusem (je to vlastně úkol 3): počítej vzorky a jednou za sekundu vypiš, kolik
+jich bylo – nejdřív s `delay(4)` na konci `loop()`, pak s hlídáním času přes `micros()`. Kde vyjde
+přesně 250? Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že posílá řádky ve tvaru `název:hodnota`, oddělené čárkou, s názvem bez mezer a s `println`
+  na konci – jinak plotter křivky nepozná,
+- že posílá nejvýš 8 křivek a rychlý signál **zředěný** (třeba každý 10. vzorek) – plotter ukazuje
+  jen posledních 50 bodů,
+- že vzorkuje pravidelně přes `micros()`, ne pomocí `delay()`,
+- že filtr (průměr) počítá z **každého** vzorku, i když do plotteru posílá jen každý desátý.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „vzorkuj PPG 250× za sekundu, spočítej klouzavý
+průměr z 10 vzorků (40 ms) a do plotteru pošli každý 10. vzorek – surový signál i průměr“. Nahraje
+se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+
+const int N = 10;                         // průměr z 10 vzorků
+int historie[N];
+int pocitadlo = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PPG_R, OUTPUT);
+  digitalWrite(PPG_R, HIGH);
+}
+
+void loop() {
+  int mv = analogReadMilliVolts(PPG);
+  pocitadlo++;
+
+  if (pocitadlo >= 10) {                  // každý 10. vzorek
+    pocitadlo = 0;
+    for (int i = 0; i < N - 1; i++) {
+      historie[i] = historie[i + 1];
+    }
+    historie[N - 1] = mv;
+    long soucet = 0;
+    for (int i = 0; i < N; i++) {
+      soucet += historie[i];
+    }
+    Serial.print("PPG:");
+    Serial.print(mv);
+    Serial.print(",prumer:");
+    Serial.println(soucet / N);
+  }
+  delay(4);                               // 250 vzorků za sekundu
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. `delay(4)` nedá přesně 250 vzorků za sekundu: ke 4 ms se pokaždé přičte čas měření a posílání.
+   Vzorků je méně a nemají stejné rozestupy (ověř počítadlem z úkolu 3).
+2. Historie a průměr se počítají jen uvnitř `if` – tedy jen z **každého desátého** vzorku. Průměr
+   pak není z 40 ms, ale ze 400 ms a pulz rozmaže. Filtr musí dostat každý vzorek, ředí se jen
+   posílání do plotteru:
+```cpp
+void loop() {
+  if (micros() - posledniVzorek >= 4000) {   // přesně každé 4 ms
+    posledniVzorek += 4000;
+    int mv = analogReadMilliVolts(PPG);
+    // ... posuň historii a spočítej průměr – s každým vzorkem ...
+    pocitadlo++;
+    if (pocitadlo >= 10) {
+      pocitadlo = 0;
+      // ... jen posílání do plotteru ...
+    }
+  }
+}
+```
+(Nahoře přidej `unsigned long posledniVzorek = 0;` a do `setup()` `posledniVzorek = micros();`.)
+AI tyhle chyby dělá, protože `delay()` je v návodech na Arduino všude. A počítat průměr jen při
+odeslání vypadá jako šikovná úspora – dokud se nepodíváš, z jakých vzorků vlastně je.
+</details>
 
 ## Co dál
 ← [Lekce 13 – Vodováha](../L13_Vodovaha/README.md)

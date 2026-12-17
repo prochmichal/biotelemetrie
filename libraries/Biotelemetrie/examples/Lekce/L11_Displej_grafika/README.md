@@ -172,14 +172,69 @@ tu neřídí čas jako u míčku, ale naměřený signál. Celý program je v `L
    každými dvěma sousedními body. Nová hodnota přijde vpravo, starší se posouvají doleva. Získáš
    pulzní křivku jako na monitoru u lůžka.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program, který na displeji kreslí signál PPG jako křivku přes celou šířku displeje
-> (posledních 128 vzorků v poli, nový vzorek vpravo). Nahoře ať je malým písmem s češtinou napsané
-> ‚Pulzní vlna‘ a aktuální hodnota v mV.“
+## AI jako pomocník
+AI ti s kreslením na displej ráda pomůže – ale **programu musíš rozumět ty**. Úkoly zkus nejdřív
+sám, souřadnice si klidně načrtni na papír. AI používej na vysvětlení, nápovědu a kontrolu.
+A dávej pozor: zrovna u souřadnic se AI plete často, a přitom velmi sebejistě.
 
-Než program nahraješ, najdi v něm místo, kde se z milivoltů počítá souřadnice y. Nezapomeň, že y
-na displeji roste **dolů**.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč musím u animace v každém snímku nejdřív zavolat `clearBuffer()` a na konci `sendBuffer()`?
+> Co se stane, když `clearBuffer()` vynechám?“
+
+Vysvětlení si ověř pokusem: v programu s míčkem z kroku 2 dej řádek `u8g2.clearBuffer();` do
+komentáře (`//`) a nahraj. Co zůstává na displeji za míčkem? Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že displej zakládá jako SH1106 (`U8G2_SH1106_128X64_NONAME_F_HW_I2C`) – s ovladačem pro SSD1306
+  je obraz posunutý nebo rozsypaný,
+- že počítá s tím, že y roste **dolů**: větší hodnota má být na displeji výš, tedy mít **menší** y,
+- že výsledek `map()` ořízne pomocí `constrain()` – jinak tvar „vyjede“ z rámečku nebo z displeje.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „svislý sloupec vpravo ať roste odspodu podle
+napětí PPG – jako sloupeček na pulzním oxymetru“. Nahraje se, ale nedělá, co má. Než rozbalíš
+řešení, zkus říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+#include <U8g2lib.h>
+
+U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
+
+void setup() {
+  pinMode(PPG_R, OUTPUT);
+  digitalWrite(PPG_R, HIGH);              // LED svítí do prstu
+  u8g2.begin();
+}
+
+void loop() {
+  int mv = analogReadMilliVolts(PPG);
+  int vyska = map(mv, 0, 3000, 0, 64);    // mV -> výška sloupce v bodech
+
+  u8g2.clearBuffer();
+  u8g2.setFont(u8g2_font_6x12_te);
+  u8g2.setCursor(0, 12);
+  u8g2.print(mv);
+  u8g2.print(" mV");
+  u8g2.drawBox(100, 0, 20, vyska);        // sloupec roste odspodu nahoru
+  u8g2.sendBuffer();
+}
+```
+<details><summary>Řešení</summary>
+
+`drawBox(x, y, sirka, vyska)` kreslí od levého **horního** rohu (x, y) směrem dolů. Sloupec proto
+visí od horního okraje a s větším signálem se prodlužuje **dolů** – komentář v kódu nemluví pravdu.
+Aby rostl odspodu, musí jeho horní roh ležet ve výšce `64 - vyska`:
+```cpp
+  vyska = constrain(vyska, 0, 64);         // pojistka: map() hodnoty neořízne
+  u8g2.drawBox(100, 64 - vyska, 20, vyska);
+```
+Druhá drobnost je `constrain`: když napětí přeleze 3000 mV, `map()` vrátí víc než 64 a sloupec by
+vyjel z displeje. AI tuhle chybu dělá často, protože v grafech z matematiky roste y nahoru. A klidně
+k tomu napíše sebejistý komentář „roste odspodu“, i když kód dělá něco jiného.
+</details>
+
+**Porovnej.** Až sám vyřešíš úkol 3 (ručička vrcholu), nech si od AI napsat její verzi. V čem se
+liší? Která je čitelnější? A padá ručička u AI opravdu pomalu – nebo skočí rovnou dolů?
 
 ## Co dál
 ← [Lekce 10 – Displej: text](../L10_Displej_text/README.md)

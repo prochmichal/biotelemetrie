@@ -154,13 +154,89 @@ Celý program je v `L17_WiFi.ino`. Řádek „Návštěv stránky“ na displeji
    a ne každý mobil a síť to umí.
 5. ★★★ Obarvi tep na stránce: 50–100 /min zeleně, jinak oranžově (`<b style='color:green'>`).
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program pro desku Biotelemetrie, který vytvoří vlastní WiFi síť a na webové stránce ukáže,
-> kolikrát bylo stisknuto tlačítko BTN2. Stránka ať se obnovuje každou sekundu a je česky.“
+## AI jako pomocník
+Programy jsou teď delší a AI ti s nimi umí dobře pomoct: zkontroluje, jak je program rozdělený
+do funkcí, vysvětlí neznámou funkci z knihovny (`WiFi`, `WebServer`) nebo najde chybu. Pravidlo ale
+platí dál: **každý řádek, který nahraješ do desky, musíš umět vysvětlit**. Úkoly zkus nejdřív sám
+a AI ber jako kolegu, který se občas sebejistě splete.
 
-Než program nahraješ, zkontroluj, že AI nevypisuje heslo ke školní WiFi a že v `loop()` volá
-`server.handleClient()` bez dlouhého `delay()`.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Co přesně dělá `server.handleClient()` a proč se musí volat v `loop()` pořád dokola? Co se stane,
+> když bude v `loop()` `delay(3000)`?“
+
+Vysvětlení si ověř pokusem: přidej do `loop()` hotového programu `delay(3000);` a v prohlížeči
+stránku několikrát obnov. Jak rychle se načítá? Co dělá displej? Sedí to s tím, co AI tvrdila?
+(Pak `delay` zase smaž.)
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že nikde nevypisuje heslo ke školní WiFi (`heslo`) – ani „pro kontrolu“ do Sériového monitoru,
+  ani na displej nebo stránku – a že se připojuje přes `pripojWifi()`, ne s vymyšleným názvem sítě
+  a heslem,
+- že v `loop()` volá `server.handleClient()` a nemá tam dlouhý `delay()` – čas hlídá `millis()`,
+- že stránka má `<meta charset='utf-8'>` a odpověď `text/html; charset=utf-8`, jinak se čeština
+  rozsype,
+- že na vlastní síti desky (`WiFi.softAP`) stránka nic nestahuje z internetu – ta síť internet nemá.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „vlastní WiFi síť desky a česká stránka, která
+ukazuje, kolikrát bylo stisknuto BTN2, a sama se každou sekundu obnovuje“. Nahraje se, ale nedělá,
+co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+#include <WiFi.h>
+#include <WebServer.h>
+
+WebServer server(80);
+int pocet = 0;                            // kolikrát bylo stisknuto BTN2
+
+void stranka() {
+  String html = "<html><head><meta http-equiv='refresh' content='1'></head><body>";
+  html += "<h1>Počet stisků BTN2: " + String(pocet) + "</h1>";
+  html += "</body></html>";
+  server.send(200, "text/html", html);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BTN2, INPUT);
+  WiFi.softAP("Biotelemetrie-Jana");      // vlastní síť desky
+  Serial.println(WiFi.softAPIP());        // 192.168.4.1
+  server.on("/", stranka);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+  if (digitalRead(BTN2) == LOW) {         // stisk
+    pocet++;
+    delay(1000);                          // ošetření zákmitů
+  }
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. `delay(1000)` v `loop()`: celou sekundu po stisku deska neobsluhuje prohlížeč, takže se stránka
+   načítá pomalu, nebo vůbec. A ošetření zákmitů to není: když tlačítko držíš, přičte se jednička
+   každou sekundu a rychlé stisky se ztratí. Počítej jen nový stisk jako v lekci 3, bez `delay()`:
+```cpp
+bool btn2Minule = false;                  // nad setup()
+unsigned long zmenaBtn2 = 0;
+...
+  bool btn2 = digitalRead(BTN2) == LOW;
+  if (btn2 != btn2Minule && millis() - zmenaBtn2 >= 50) {   // změna, ne zákmit
+    zmenaBtn2 = millis();
+    btn2Minule = btn2;
+    if (btn2) pocet++;                    // právě stisknuto
+  }
+```
+2. Stránka neříká, v jakém kódování je: chybí `<meta charset='utf-8'>` a `server.send` posílá jen
+   `"text/html"`. Prohlížeč pak může „Počet stisků“ ukázat jako rozsypané znaky. Oprava:
+   `server.send(200, "text/html; charset=utf-8", html);` a do `<head>` `<meta charset='utf-8'>`.
+
+AI dává `delay()` na zákmity ze zvyku z jednoduchých příkladů a zapomíná, že vedle běží server.
+Kódování často neřeší, protože anglický text bez háčků se nerozsype nikdy.
+</details>
 
 ## Co dál
 ← [Lekce 16 – EKG a EMG](../L16_EKG_EMG/README.md)

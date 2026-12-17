@@ -157,12 +157,69 @@ v `L12_Akcelerometr.ino`.
    `celkem` překročí práh (jen při přechodu zdola nahoru, jako u tlačítka v lekci 3) a mezi kroky
    nech aspoň 300 ms. Projdi se s deskou v ruce a porovnej s krokoměrem v mobilu.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program, který z MPU6050 počítá kroky: při každém kroku pípne a počet kroků ukáže
-> na displeji. Hodnoty převeď funkcí osyDesky.“
+## AI jako pomocník
+U akcelerometru AI často „ví“ věci, které na téhle desce neplatí – modul je tu otočený a knihovna
+počítá v jiných jednotkách, než by AI čekala. Úkoly proto zkus nejdřív sám a od AI chtěj vysvětlení,
+nápovědu nebo kontrolu. **Rozumět programu musíš ty** – AI se plete, a to velmi sebejistě.
 
-Zkontroluj, že AI použila `osyDesky()` a knihovnu Adafruit MPU6050 – jinak budou osy prohozené.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč akcelerometr ukazuje zrychlení 1 g (9,81 m/s²), i když deska leží v klidu na stole a nikam
+> nezrychluje? A proč by při volném pádu ukazoval skoro 0?“
+
+Vysvětlení si ověř s hotovým programem `L12_Akcelerometr.ino`: desku natáčej do různých poloh
+a vždy ji nech chvíli v klidu. Kolik ukazuje `celkem`? A která osa má +1 g, když desku postavíš
+na spodní hranu? Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že hodnoty z knihovny převádí funkcí `osyDesky(x, y, z)` – osy modulu nesedí s osami desky
+  (na stole je 9,8 u x, ne u z),
+- že nemíchá jednotky: knihovna vrací **m/s²**, ne g – práh v g se musí porovnávat s hodnotou
+  vydělenou 9,81,
+- že při hlídání nárazů nastaví větší rozsah (`MPU6050_RANGE_8_G`) – výchozí ±2 g se při ráně
+  „zasekne“ na 2 g,
+- že používá knihovnu **Adafruit MPU6050** – jiné knihovny pro MPU6050 mají jiné funkce i jednotky.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „pípni, když deskou prudce zatřeseš (náraz nad
+4 g)“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+#include <Adafruit_MPU6050.h>
+
+Adafruit_MPU6050 mpu;
+const float PRAH = 4.0;                   // [g] od kolika je to náraz
+
+void setup() {
+  mpu.begin();
+}
+
+void loop() {
+  sensors_event_t a, g, temp;
+  mpu.getEvent(&a, &g, &temp);
+  float x = a.acceleration.x;
+  float y = a.acceleration.y;
+  float z = a.acceleration.z;
+  float celkem = sqrt(x * x + y * y + z * z);   // celkové zrychlení
+
+  if (celkem > PRAH) {
+    tone(PiezoBuzz, 2000, 100);           // náraz -> pípni
+  }
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. Knihovna vrací zrychlení v **m/s²**. V klidu je `celkem` asi 9,8 – a to je víc než 4. Deska
+   proto pípá pořád, i když leží na stole. Správně:
+   `float celkem = sqrt(x * x + y * y + z * z) / 9.81;   // m/s² -> g`
+2. Výchozí rozsah je ±2 g. Každá osa se zastaví na 2 g, takže `celkem` nikdy nepřekročí asi 3,5 g
+   (√(2² + 2² + 2²)). Ani po opravě jednotek by deska nepípla. Do `setup()` patří
+   `mpu.setAccelerometerRange(MPU6050_RANGE_8_G);`.
+
+A naopak: `osyDesky()` tu chybí, ale nevadí – délka vektoru je v osách modulu i desky stejná.
+Ne všechno, co vypadá jako chyba, je chyba; vždycky si řekni proč. AI jednotky plete, protože zná
+i knihovny, které vracejí zrychlení v g. O výchozím rozsahu ±2 g většinou vůbec neví.
+</details>
 
 ## Co dál
 ← [Lekce 11 – Displej: grafika](../L11_Displej_grafika/README.md)

@@ -178,13 +178,84 @@ deska by se mohla restartovat. Celý program, i s výběrem libovolné barvy, je
 5. ★★★ Otevři stránku ve dvou oknech naráz. Proč je graf v obou trhaný? Vymysli opravu:
    deska bude vzorky číslovat a každé okno si vezme jen ty, které ještě nemá.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Uprav můj program tak, aby webová stránka kromě grafu PPG ukazovala i kuličku, která se kutálí
-> podle náklonu desky. Data posílej jako JSON na /data, stránku kresli na canvas bez knihoven
-> z internetu.“
+## AI jako pomocník
+Teď píšeš ve třech jazycích naráz: C++ v desce, HTML a JavaScript ve stránce. AI ti vysvětlí
+neznámou funkci (`fetch`, `await`, `canvas`) a pomůže hledat chybu, když stránka nic neukazuje.
+Ale **každý řádek, který nahraješ, musíš umět vysvětlit** – i ten v JavaScriptu. Úkoly zkus
+nejdřív sám. A pamatuj, že AI se v JavaScriptu plete stejně sebejistě jako v C++.
 
-Pak se AI zeptej, co přesně dělá `await` a proč je funkce označená `async`.
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Proč si stránka stahuje data přes `fetch('/data')` každých 200 ms, místo aby se celá obnovovala
+> jako v lekci 17? A proč deska v jedné odpovědi posílá víc vzorků najednou?“
+
+Vysvětlení si ověř pokusem: otevři stránku na počítači, stiskni **F12** a v záložce *Network*
+(*Síť*) sleduj dotazy na `/data`. Jak často chodí? Kolik čísel je v poli `ppg` v jedné odpovědi?
+Pak stránku zavři, chvíli počkej a otevři rovnou adresu `/data` desky – kolik vzorků je tam teď?
+Sedí to s tím, co AI tvrdila?
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
+- že stránka nic nestahuje z internetu (knihovny na grafy, písma) – na vlastní síti desky internet
+  není a stránka zůstane prázdná,
+- že JSON je platný: názvy v uvozovkách (v C++ `\"`) a čárky jen **mezi** hodnotami – jedna čárka
+  navíc a `odpoved.json()` skončí chybou,
+- že zápis do pole hlídá jeho velikost (`pocetNovych < MAX_VZORKU`), jinak program přepíše cizí
+  paměť,
+- že hodnoty z adresy (`server.arg`) ořízne pomocí `constrain` – z prohlížeče může přijít cokoli.
+
+**Najdi chybu.** AI dostala zadání „každých 20 ms ulož vzorek PPG a na adrese `/data` pošli tep
+a všechny nové vzorky jako JSON“. Tady je jen část jejího programu – zbytek (WiFi, server, stránka
+s grafem a `loop()`, který volá `zmer()` každých 20 ms) je stejný jako v lekci. Stránka se načte,
+ale tep ani graf se neobjeví. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+```cpp
+const int MAX_VZORKU = 50;                // místo na 1 s vzorků
+int noveVzorky[MAX_VZORKU];
+int pocetNovych = 0;
+
+// volá se z loop() každých 20 ms
+void zmer() {
+  noveVzorky[pocetNovych] = ppg.signal();
+  pocetNovych++;
+}
+
+// "/data" -> tep a nové vzorky jako JSON
+void posliData() {
+  String json = "{\"tep\":" + String(ppg.tep()) + ",\"ppg\":[";
+  for (int i = 0; i < pocetNovych; i++) {
+    json += String(noveVzorky[i]) + ",";
+  }
+  json += "]}";
+  pocetNovych = 0;
+  server.send(200, "application/json", json);
+}
+```
+<details><summary>Řešení</summary>
+
+Chyby jsou dvě:
+1. Za každým číslem je čárka, i za posledním: `"ppg":[1510,1523,]`. To není platný JSON,
+   `odpoved.json()` skončí chybou a stránka nic neukáže (v konzoli F12 uvidíš `SyntaxError`).
+   Hotová stránka z lekce by hlásila „Spojení s deskou přerušeno…“, i když WiFi funguje – ani
+   chybové hlášce se nedá věřit naslepo. Čárka patří jen **mezi** čísla:
+```cpp
+    if (i > 0) json += ",";
+    json += String(noveVzorky[i]);
+```
+2. `zmer()` zapisuje do pole bez kontroly. Když stránka není otevřená, nikdo vzorky neodebírá
+   a `pocetNovych` přeroste 50 – program pak zapisuje **za konec pole**, do paměti jiných
+   proměnných. Deska se začne chovat divně nebo se restartuje. Oprava:
+```cpp
+  if (pocetNovych < MAX_VZORKU) {         // plné pole = nikdo se nedívá, vzorek zahoď
+    noveVzorky[pocetNovych] = ppg.signal();
+    pocetNovych++;
+  }
+```
+AI chybu dělá, protože JSON skládaný po kouscích „vypadá“ správně a vyzkoušet ho nemůže. Ty ano:
+otevři adresu `/data` v prohlížeči a podívej se, co deska opravdu posílá.
+</details>
+
+**Porovnej.** Až sám vyřešíš úkol 4 (tlačítko „Pípni“), nech si od AI napsat její verzi. Co je
+jinak? Která je čitelnější? Pošle AI prohlížeči odpověď (`server.send`) jako `nastavLed()`?
+A nepoužila v obsluze `/pip` `delay()`?
 
 ## Co dál
 ← [Lekce 17 – WiFi a web](../L17_WiFi/README.md)

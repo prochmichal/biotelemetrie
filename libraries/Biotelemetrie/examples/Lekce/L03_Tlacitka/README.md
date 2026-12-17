@@ -155,12 +155,68 @@ v `L03_Tlacitka.ino`.
 4. ★★★ Dlouhý stisk: krátký stisk `BTN1` LED přepne jako dosud, ale podržení déle než 1 s ji
    vždy vypne – jako vypínač přístroje. Zapamatuj si čas stisku a při puštění změř, jak dlouho trval.
 
-## Zeptej se AI
-Vlož do AI nejdřív [popis desky pro AI](../../../extras/PRO_AI.md) a pak napiš například:
-> „Napiš program, kde krátký stisk BTN1 přepne červenou LED PPG_R a podržení BTN1 déle než 1 sekundu
-> ji vypne. Tlačítko ošetři proti zákmitům pomocí millis(), bez delay().“
+## AI jako pomocník
+S AI se programuje rychleji – ale **pochopit program musíš ty**. Každý úkol nejdřív zkus vyřešit
+sám. AI se hodí na vysvětlení, nápovědu a kontrolu, ne na opisování hotových řešení. A pozor:
+plete se a zní přitom velmi přesvědčivě.
 
-Než program nahraješ, najdi v něm místo, kde se pozná hrana stisku. Vypadá podobně jako v kroku 4?
+**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
+a zeptej se na princip, ne na hotový program:
+> „Co jsou zákmity tlačítka a proč kvůli nim může program jeden stisk započítat několikrát? Jak pomůže, když po každé změně 50 ms další změny ignoruju?“
+
+Vysvětlení si ověř pokusem: v programu z kroku 4 nastav `ZAKMITY` na `0`, dvacetkrát stiskni
+`BTN1` a počítej, kolikrát stisk „nezabral“. Sedí to s tím, co AI tvrdila? Možná vyjde, že skoro
+nikdy: tlačítka na desce mají kondenzátor, o kterém AI z popisu desky neví. Její vysvětlení platí
+obecně, jen tahle deska je proti zákmitům odolnější – a to zjistíš jen pokusem.
+
+**Kontroluj, co AI napíše.** Když ti AI napíše kód s tlačítky, zkontroluj:
+- že reaguje na **stisk** (hranu) – pamatuje si stav z minulého průchodu, nestačí jí „je stisknuto“,
+- že zákmity neošetřuje přes `delay()` – ten blokuje program (lekce 02), správně je `millis()`,
+- že každé tlačítko má vlastní proměnné (`minule1`, `minule2`…) – při kopírování bloku je AI ráda
+  splete.
+
+**Najdi chybu.** Tenhle kód napsala AI na zadání „Každý stisk BTN1 ať LED přepne – zapne, nebo
+vypne. Ošetři zákmity.“ Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co
+bys změnil.
+```cpp
+#include <Biotelemetrie.h>
+
+const unsigned long ZAKMITY = 50;
+bool zapnuto = false;
+int minule1 = HIGH;
+unsigned long zmena1 = 0;
+
+void setup() {
+  pinMode(PPG_R, OUTPUT);
+  pinMode(BTN1, INPUT);
+}
+
+void loop() {
+  unsigned long ted = millis();
+  int stav1 = digitalRead(BTN1);
+  if (stav1 != minule1 && ted - zmena1 >= ZAKMITY) {
+    zmena1 = ted;
+    if (stav1 == LOW) {              // tlačítko se právě stisklo
+      minule1 = stav1;
+      zapnuto = !zapnuto;
+      digitalWrite(PPG_R, zapnuto);
+    }
+  }
+}
+```
+<details><summary>Řešení</summary>
+
+První stisk LED rozsvítí, ale další už nic neudělají. Řádek `minule1 = stav1;` je schovaný uvnitř
+`if (stav1 == LOW)`, takže si program zapamatuje jen stisk, nikdy puštění: `minule1` zůstane navždy
+`LOW`. Při dalším stisku je `stav1` zase `LOW`, stejně jako `minule1`, a program žádnou změnu
+nevidí. Program si musí pamatovat **obě** hrany, stisk i puštění, proto řádek patří před vnitřní `if`:
+```cpp
+    zmena1 = ted;
+    minule1 = stav1;          // zapamatuj si každou změnu: stisk i puštění
+    if (stav1 == LOW) {       // tlačítko se právě stisklo
+```
+AI tuhle chybu udělá, když se snaží kód „zjednodušit“: zdá se jí, že puštění tlačítka nás nezajímá.
+</details>
 
 ## Co dál
 ← [Lekce 02 – Blikání](../L02_Blikani/README.md)

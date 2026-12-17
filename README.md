@@ -83,9 +83,11 @@ Příklady: *File → Examples → Biotelemetrie* (Displej, Ledky, Naklon, Tep, 
 
 ### Programování s AI
 
-Do AI (ChatGPT, Claude, Copilot…) nejdřív vlož **[popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md)**
-a pod něj napiš, co má program dělat. AI pak zná piny, displej, LED, otočený akcelerometr
-i školní WiFi a napíše kód, který na desce rovnou funguje.
+Cílem je, abys kódu **rozuměl a uměl ho psát sám** – AI je pomocník, ne autor. Pomůže vysvětlit
+princip, dát nápovědu, najít chybu nebo zkontrolovat tvůj program. Aby znala tuhle desku, vlož do ní
+nejdřív **[popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md)** (piny, displej, LED,
+otočený akcelerometr, školní WiFi). Všechno, co AI napíše, ale **kriticky prověř**: přečti každý
+řádek, zkus říct, co dělá, a ověř to na desce – AI se plete, a často velmi sebejistě.
 
 ### Školní WiFi: stačí napsat `heslo`
 
