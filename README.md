@@ -10,7 +10,7 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | napsat vlastní program | knihovna [Biotelemetrie.zip](https://github.com/prochmichal/biotelemetrie/releases/latest/download/Biotelemetrie.zip) + [oficiální knihovny](#potřebné-knihovny) |
 | programovat s pomocí AI | [popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md) |
 | pochopit zapojení desky | [popis desky, pinů a propojek](docs/README.md) |
-| schéma zapojení vývojové desky | [biotelemetrie-schema.pdf](docs/schema/biotelemetrie-schema.pdf) |
+| schéma zapojení vývojové desky | [PDF, všech 7 listů](docs/schema/biotelemetrie-schema.pdf) (GitHub ukáže prvních 5, další po kliknutí na *More Pages*) nebo [po jednotlivých listech](docs/README.md#schéma-zapojení) |
 | podívat se do kódu dema | [`Biotelemetrie_FW/`](Biotelemetrie_FW/) |
 
 ## Pro studenty: vlastní program

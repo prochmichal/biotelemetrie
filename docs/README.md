@@ -26,7 +26,8 @@ je všechno, co potřebuješ k prvním pokusům s biosignály:
 ## Schéma zapojení
 
 Schéma je rozdělené na 7 listů podle funkčních bloků. Všechny listy najdeš i v jednom PDF:
-[**biotelemetrie-schema.pdf**](schema/biotelemetrie-schema.pdf).
+[**biotelemetrie-schema.pdf**](schema/biotelemetrie-schema.pdf) – náhled na GitHubu ukáže prvních 5 stran,
+listy 6 a 7 se načtou po kliknutí na **More Pages** pod pátou stranou (nebo PDF stáhni).
 
 | List | Obsah |
 |---|---|
