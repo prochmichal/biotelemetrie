@@ -60,13 +60,13 @@ Nejsou naše – patří jejich autorům a mají vlastní licence. Jednou je nai
 *Sketch → Include Library → Manage Libraries…* (vyhledej podle názvu; u MPU6050 potvrď
 „Install all“, doinstaluje i Adafruit Unified Sensor a Adafruit BusIO):
 
-| Knihovna (název ve Správci knihoven) | Autor | Zdroj |
-|---|---|---|
-| **U8g2** | Oliver Kraus | [github.com/olikraus/u8g2](https://github.com/olikraus/u8g2) |
-| **Adafruit NeoPixel** | Adafruit | [github.com/adafruit/Adafruit_NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) |
-| **Adafruit MPU6050** | Adafruit | [github.com/adafruit/Adafruit_MPU6050](https://github.com/adafruit/Adafruit_MPU6050) |
-| Adafruit Unified Sensor, Adafruit BusIO (závislosti MPU6050) | Adafruit | [Adafruit_Sensor](https://github.com/adafruit/Adafruit_Sensor), [Adafruit_BusIO](https://github.com/adafruit/Adafruit_BusIO) |
-| ESP32 pro Arduino (*Boards Manager*, „esp32“ od Espressif, verze 3.x) | Espressif | [github.com/espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) |
+| Knihovna (název ve Správci knihoven) | V programu | Autor | Zdroj |
+|---|---|---|---|
+| **U8g2** | `#include <U8g2lib.h>` | Oliver Kraus | [github.com/olikraus/u8g2](https://github.com/olikraus/u8g2) |
+| **Adafruit NeoPixel** | `#include <Adafruit_NeoPixel.h>` | Adafruit | [github.com/adafruit/Adafruit_NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel) |
+| **Adafruit MPU6050** | `#include <Adafruit_MPU6050.h>` | Adafruit | [github.com/adafruit/Adafruit_MPU6050](https://github.com/adafruit/Adafruit_MPU6050) |
+| Adafruit Unified Sensor, Adafruit BusIO (závislosti MPU6050) | nevkládají se – načte je Adafruit MPU6050 sama | Adafruit | [Adafruit_Sensor](https://github.com/adafruit/Adafruit_Sensor), [Adafruit_BusIO](https://github.com/adafruit/Adafruit_BusIO) |
+| ESP32 pro Arduino (*Boards Manager*, „esp32“ od Espressif, verze 3.x) | nevkládá se – v *Tools → Board* vyber **ESP32 Dev Module** | Espressif | [github.com/espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) |
 
 Jak se používají na této desce:
 
