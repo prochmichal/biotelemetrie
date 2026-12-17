@@ -39,11 +39,14 @@ inline float wrapA(float a) {
 }
 
 // ------------------------------------------------------------ vykreslování
-const int VIEW_H = 54;           // řádky 0..53 = 3D pohled, pod tím kapota
+int viewH = 54;                  // řádky 3D pohledu (z auta 0..53, pod tím kapota; za autem celý displej)
 const int HOR0 = 25;             // horizont
 const float PROJ = 97.0f;        // 64 / tan(FOV/2), FOV ~ 67°
 const float PLANE = 64.0f / 97.0f;
-const float CAMH = 0.22f;        // výška očí řidiče [jednotky]
+const float CAMH_RIDIC = 0.22f;  // výška očí řidiče [jednotky]
+const float CAMH_ZA = 0.62f;     // kamera za autem: nad střechou auta, pod okny domů
+float camH = CAMH_RIDIC;         // výška kamery [jednotky]
+float cpx = 0, cpy = 0;          // poloha kamery (z auta = poloha auta)
 const float SW = 0.2f;           // šířka chodníku
 float zbuf[128];
 int8_t topY[128];
@@ -96,6 +99,33 @@ const char *const CAR_R[] = {
   "###############",
   " ##.........## ",
   " ##         ## ",
+};
+// vlastní auto zezadu (kamera za autem); B = brzdová světla
+const char *const MOJE_A[] = {
+  "     ###########     ",
+  "    #...........#    ",
+  "   #.............#   ",
+  "   #.............#   ",
+  "  #################  ",
+  " #.................# ",
+  "##.###.........###.##",
+  "##.................##",
+  "#####################",
+  " ###.............### ",
+  " ###             ### ",
+};
+const char *const MOJE_B[] = {
+  "     ###########     ",
+  "    #...........#    ",
+  "   #.............#   ",
+  "   #.............#   ",
+  "  #################  ",
+  " #.................# ",
+  "######.........######",
+  "######.........######",
+  "#####################",
+  " ###.............### ",
+  " ###             ### ",
 };
 const char *const COP_A[] = {
   "    ###....    ",
@@ -155,6 +185,7 @@ struct Spr { float d, lat; uint8_t kind, frame; };   // kind: 0 chodec, 1 sraže
 Spr spr[NPED + NCAR + NCOP + MAXTREE];
 
 uint8_t ctlMode = 0;   // 0 náklon, 1 tlačítka (volba na úvodní kartě)
+uint8_t viewMode = 0;  // 0 kamera za autem (zezadu shora), 1 z místa řidiče
 
 void pedPos(Ped &p) {
   const float off = 0.11f, L = 4 + 2 * off;
@@ -251,11 +282,11 @@ void drawBmp(const char *const *rows, int bw, int bh, float depth, float lat, fl
   float sc = PROJ / depth;
   int cx = 64 + (int)lroundf(lat * sc);
   int sw = max(1, (int)(wW * sc)), sh = max(1, (int)(wH * sc));
-  int yb = hor + (int)(CAMH * sc);
+  int yb = hor + (int)(camH * sc);
   int yt = yb - sh;
   int x0 = cx - sw / 2;
   int xa = max(0, x0), xb = min(127, x0 + sw - 1);
-  int ya = max(0, yt), yc = min(VIEW_H - 1, yb - 1);
+  int ya = max(0, yt), yc = min(viewH - 1, yb - 1);
   for (int sx = xa; sx <= xb; sx++) {
     if (depth >= zbuf[sx]) continue;
     int u = (sx - x0) * bw / sw;
@@ -282,6 +313,7 @@ void miniStar(int x, int y, bool fill) {
 class GMesto : public Game {
   // hráč
   float px = 10.5f, py = 14.5f, pa = 0, pv = 0;
+  float chaseA = 0, pvPrev = 0;   // úhel kamery za autem (plynule dotáčí), rychlost z minulého snímku
   uint32_t money = 0;
   float shiftLeft = 180, introT = 0, tAnim = 0;
   // mise
@@ -473,7 +505,9 @@ class GMesto : public Game {
       }
       float ang = atan2f(gy - c.y, gx - c.x);
       c.a += clampf(wrapA(ang - c.a), -7 * dt, 7 * dt);
-      float spd = 2.9f + 0.32f * wanted + min(0.4f, done * 0.03f);
+      // policie je pomalejší než hráč (MAXV 4,2) – utéct se dá; když tě ztratí (daleko po silnici), hledá a zpomalí
+      float spd = 2.4f + 0.2f * wanted + min(0.25f, done * 0.02f);
+      if (cd != 255 && cd >= 9) spd *= 0.75f;
       if (d > 0.3f) { c.x += cosf(ang) * spd * dt; c.y += sinf(ang) * spd * dt; }
       // druhé policejní auto se nepřekrývá s prvním
       for (auto &o : cops) if (&o != &c && o.on) {
@@ -489,8 +523,8 @@ class GMesto : public Game {
       }
       if (d < 0.55f && fabsf(pv) < 1.3f) anyNear = true;
     }
-    if (anyNear) catchT += dt; else catchT = max(0.0f, catchT - 0.7f * dt);
-    if (catchT > 1.5f) {
+    if (anyNear) catchT += dt; else catchT = max(0.0f, catchT - 1.0f * dt);
+    if (catchT > 2.0f) {
       pv = 0;
       gSfxBoom();
       gVibe(400);
@@ -505,10 +539,10 @@ class GMesto : public Game {
         if (!c.on) continue;
         int cx = (int)c.x, cy = (int)c.y;
         uint8_t cd = (cx >= 0 && cy >= 0 && cx < MW && cy < MH) ? distF[cy][cx] : 255;
-        if (cd < 11) far = false;
+        if (cd < 8) far = false;
       }
-      escapeT = far ? escapeT + dt : max(0.0f, escapeT - dt);
-      if (escapeT > 7.0f) {
+      escapeT = far ? escapeT + dt : max(0.0f, escapeT - 0.5f * dt);   // přiblížení odpočet jen přibrzdí
+      if (escapeT > 5.0f) {
         escapeT = 0;
         wanted--;
         ensureCops();
@@ -535,11 +569,11 @@ class GMesto : public Game {
     float rx0 = dx - plx, ry0 = dy - ply, rx1 = dx + plx, ry1 = dy + ply;
 
     // --- podlaha
-    for (int y = hor + 1; y < VIEW_H; y++) {
-      float rowD = CAMH * PROJ / (y - hor);
+    for (int y = hor + 1; y < viewH; y++) {
+      float rowD = camH * PROJ / (y - hor);
       if (rowD > 15) continue;
       float stx = rowD * (rx1 - rx0) / 128.0f, sty = rowD * (ry1 - ry0) / 128.0f;
-      float wx = px + rowD * rx0, wy = py + rowD * ry0;
+      float wx = cpx + rowD * rx0, wy = cpy + rowD * ry0;
       float lw = max(0.035f, rowD * 0.011f);
       bool nearRow = rowD < 7;
       for (int x = 0; x < 128; x++, wx += stx, wy += sty) {
@@ -589,12 +623,12 @@ class GMesto : public Game {
     for (int x = 0; x < 128; x++) {
       float camX = (x + 0.5f) / 64.0f - 1.0f;
       float rdx = dx + plx * camX, rdy = dy + ply * camX;
-      int mx = (int)px, my = (int)py;
+      int mx = (int)cpx, my = (int)cpy;
       float ddx = rdx == 0 ? 1e30f : fabsf(1.0f / rdx), ddy = rdy == 0 ? 1e30f : fabsf(1.0f / rdy);
       int stx, sty;
       float sdx, sdy;
-      if (rdx < 0) { stx = -1; sdx = (px - mx) * ddx; } else { stx = 1; sdx = (mx + 1.0f - px) * ddx; }
-      if (rdy < 0) { sty = -1; sdy = (py - my) * ddy; } else { sty = 1; sdy = (my + 1.0f - py) * ddy; }
+      if (rdx < 0) { stx = -1; sdx = (cpx - mx) * ddx; } else { stx = 1; sdx = (mx + 1.0f - cpx) * ddx; }
+      if (rdy < 0) { sty = -1; sdy = (cpy - my) * ddy; } else { sty = 1; sdy = (my + 1.0f - cpy) * ddy; }
       Hit hits[3];
       int nh = 0;
       float maxH = 0;
@@ -607,7 +641,7 @@ class GMesto : public Game {
         if (cT[my][mx] < C_BLD) continue;
         float h = cH[my][mx] / 8.0f;
         if (h > maxH + 0.05f) {
-          float u = side == 0 ? py + perp * rdy : px + perp * rdx;
+          float u = side == 0 ? cpy + perp * rdy : cpx + perp * rdx;
           u -= floorf(u);
           hits[nh].d = max(0.05f, perp); hits[nh].u = u; hits[nh].h = h;
           hits[nh].mx = mx; hits[nh].my = my; hits[nh].side = side;
@@ -621,13 +655,13 @@ class GMesto : public Game {
       for (int k = nh - 1; k >= 0; k--) {
         const Hit &H = hits[k];
         float sc = PROJ / H.d;
-        int yb = hor + (int)(CAMH * sc);
-        int yt = hor - (int)((H.h - CAMH) * sc);
+        int yb = hor + (int)(camH * sc);
+        int yt = hor - (int)((H.h - camH) * sc);
         if (yt < top) top = yt;
-        int y0 = max(0, yt), y1 = min(VIEW_H - 1, yb);
+        int y0 = max(0, yt), y1 = min(viewH - 1, yb);
         for (int y = y0; y <= y1; y++) pclr(x, y);
-        if (yt >= 0 && yt < VIEW_H) pset(x, yt);                    // střecha
-        if (yb >= 0 && yb < VIEW_H && H.d < 9) pset(x, yb);         // pata domu
+        if (yt >= 0 && yt < viewH) pset(x, yt);                    // střecha
+        if (yb >= 0 && yb < viewH && H.d < 9) pset(x, yb);         // pata domu
         // roh budovy: svislá hrana
         float ew = max(0.025f, H.d * 0.011f);
         bool edge = false;
@@ -655,7 +689,7 @@ class GMesto : public Game {
         bool close = H.d < 1.3f;
         for (int y = ya; y <= yz; y++) {
           if (close && gDither(x + H.side, y, 0.07f)) pset(x, y);
-          float v = CAMH + (hor - y) / sc;
+          float v = camH + (hor - y) / sc;
           float fl = v / 0.3f;
           int fi = (int)fl;
           float fv = fl - fi;
@@ -700,7 +734,7 @@ class GMesto : public Game {
     // --- sprity
     int n = 0;
     auto add = [&](float x, float y, uint8_t kind, uint8_t frame) {
-      float ox = x - px, oy = y - py;
+      float ox = x - cpx, oy = y - cpy;
       float d = ox * dx + oy * dy;
       if (d < 0.3f || d > 16) return;
       float lat = -ox * dy + oy * dx;
@@ -731,14 +765,14 @@ class GMesto : public Game {
 
     // --- značka cíle (otáčející se kosočtverec nad zemí + světelný sloup)
     if (hasTarget) {
-      float ox = tx - px, oy = ty - py;
+      float ox = tx - cpx, oy = ty - cpy;
       float d = ox * dx + oy * dy;
       float lat = -ox * dy + oy * dx;
       if (d > 0.2f && d < 20 && fabsf(lat) < d * 0.9f) {
         float sc = PROJ / d;
         int cx = 64 + (int)lroundf(lat * sc);
         float hgt = 0.17f + 0.04f * sinf(tAnim * 3.0f);
-        int cy = hor + (int)((CAMH - hgt) * sc);
+        int cy = hor + (int)((camH - hgt) * sc);
         float sz = clampf(0.07f * sc, 2, 14);
         float wv = max(1.0f, sz * fabsf(cosf(tAnim * 2.2f)));
         int hh = (int)(sz * 1.3f);
@@ -747,7 +781,7 @@ class GMesto : public Game {
           float fxn = abs(sx - cx) / wv;
           int span = (int)((1 - fxn) * hh);
           for (int sy = cy - span; sy <= cy + span; sy++) {
-            if (sy < 0 || sy >= VIEW_H) continue;
+            if (sy < 0 || sy >= viewH) continue;
             bool edgeP = abs(sy - cy) >= span - 1 || abs(sx - cx) >= (int)wv - 1;
             if (phase == 0 || edgeP) pset(sx, sy); else pclr(sx, sy);
           }
@@ -848,8 +882,14 @@ public:
   }
   const char *unit() const override { return "Kč"; }
   uint32_t accent() const override { return 0xFF8000; }
-  const char *option() const override { return tiltMode() ? "řízení: náklon" : "řízení: tlačítka"; }
-  void nextOption() override { if (gHasImu()) ctlMode ^= 1; }
+  const char *option() const override {
+    static const char *const O[4] = {"náklon, za autem", "náklon, z auta", "tlačítka, za autem", "tlačítka, z auta"};
+    return O[(tiltMode() ? 0 : 2) + viewMode];
+  }
+  void nextOption() override {           // pohled za autem / z auta, pak druhé řízení
+    if (viewMode == 0) viewMode = 1;
+    else { viewMode = 0; if (gHasImu()) ctlMode ^= 1; }
+  }
 
   void icon(int x, int y, uint32_t t) override {
     pushClip(x, y, x + 32, y + 32);
@@ -880,7 +920,7 @@ public:
 
   void start() override {
     genCity();
-    px = 10.5f; py = 14.5f; pa = 0; pv = 0;
+    px = 10.5f; py = 14.5f; pa = 0; pv = 0; chaseA = 0; pvPrev = 0;
     money = 0; shiftLeft = 180; introT = 0; tAnim = 0;
     phase = 0; done = 0; hasTarget = false; left = limit = 0;
     wanted = 0; escapeT = catchT = copHitCd = bumpCd = sirenT = bfsT = squealT = carHitCd = 0;
@@ -898,6 +938,9 @@ public:
 
   void update(float dt) override {
     tAnim += dt;
+    // kamera za autem se za směrem jízdy dotáčí plynule (jako u her z pohledu zezadu)
+    pvPrev = pv;
+    chaseA = wrapA(chaseA + wrapA(pa - chaseA) * min(1.0f, dt * 4.0f));
     msgT = max(0.0f, msgT - dt);
     rewardT = max(0.0f, rewardT - dt);
     if (gameIsOver()) {
@@ -1020,14 +1063,58 @@ public:
     } else gLedsBar(sp / MAXV, 0xFF6000, 0.03f);
   }
 
+  // jak daleko za autem může kamera být, aby nevjela do domu
+  float camDist(float a) {
+    const float DMAX = 1.25f;
+    float ux = cosf(a), uy = sinf(a), d = 0;
+    while (d < DMAX) {
+      float t = d + 0.05f;
+      if (solid((int)(px - ux * t), (int)(py - uy * t))) break;
+      d = t;
+    }
+    return max(0.45f, d - 0.12f);
+  }
+
+  // kamera za autem: rychlost a čas v dolních rozích (místo kapoty)
+  void drawChaseHud(float kmh, bool reverse) {
+    char b[20];
+    u8g2.setFont(FONT_TINY);
+    snprintf(b, sizeof(b), "%d km/h %s", (int)lroundf(kmh), reverse ? "R" : "");
+    int w = textW(b);
+    u8g2.setDrawColor(0); u8g2.drawBox(0, 56, w + 4, 8); u8g2.setDrawColor(1);
+    u8g2.drawUTF8(2, 63, b);
+    int s = (int)ceilf(shiftLeft);
+    snprintf(b, sizeof(b), "%d:%02d", s / 60, s % 60);
+    w = textW(b);
+    u8g2.setDrawColor(0); u8g2.drawBox(124 - w, 56, w + 4, 8); u8g2.setDrawColor(1);
+    if (shiftLeft > 15 || (millis() / 300) % 2) textR(126, 63, b);
+  }
+
   void draw() override {
     int ox, oy;
     gShakeOff(ox, oy);
-    hor = HOR0 + oy;
-    float camA = pa;
+    bool za = viewMode == 0;
+    float camA = za ? chaseA : pa;
     if (introT * 1000 < INTRO_MS) camA = pa - 1.6f * (1.0f - easeInOutCubic(clampf(introT * 1000 / INTRO_MS, 0, 1)));
+    float dCam = 0;
+    if (za) {                    // kamera kousek za autem a nad ním, sklopená dolů (horizont výš)
+      camH = CAMH_ZA; viewH = 64; hor = 15 + oy;
+      dCam = camDist(camA);
+      cpx = px - cosf(camA) * dCam; cpy = py - sinf(camA) * dCam;
+    } else {
+      camH = CAMH_RIDIC; viewH = 54; hor = HOR0 + oy;
+      cpx = px; cpy = py;
+    }
     renderScene(camA);
-    drawHood(fabsf(pv) * 21.6f, pv < -0.05f);
+    if (za) {
+      // vlastní auto: přímo před kamerou, při zatáčení se mírně vychýlí na stranu
+      bool brzdi = (pv > 0.05f && pv < pvPrev - 0.001f) || pv < -0.05f;
+      float lat = clampf(wrapA(pa - camA), -0.5f, 0.5f) * dCam * 0.35f;
+      drawBmp(brzdi ? MOJE_B : MOJE_A, 21, 11, dCam, lat, 0.36f, 0.20f, false);
+      drawChaseHud(fabsf(pv) * 21.6f, pv < -0.05f);
+    } else {
+      drawHood(fabsf(pv) * 21.6f, pv < -0.05f);
+    }
     if (introT * 1000 < INTRO_MS) {
       float k = easeOutBack(clampf(introT / 0.6f, 0, 1));
       int py0 = (int)lerpf(-30, 12, k);
