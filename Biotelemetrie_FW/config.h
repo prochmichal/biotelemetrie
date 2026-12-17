@@ -5,7 +5,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION   "2.2"
+#define FW_VERSION   "2.3"
 #define FW_DATE      __DATE__
 
 // ---------------- Haptika ----------------
