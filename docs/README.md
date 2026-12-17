@@ -44,8 +44,8 @@ Schéma je rozdělené na 7 listů podle funkčních bloků. Všechny listy najd
 
 - **Štítek** (třeba `PPG · IO39`) je spojení. Stejně pojmenované štítky jsou propojené, i když leží na
   jiném listu. Číslo za tečkou říká, na který pin ESP32 signál vede.
-- Názvy štítků jsou stejné jako konstanty v knihovně `Biotelemetrie.h`, jen bez `PIN_`:
-  štítek `PPG` = `PIN_PPG` = IO39.
+- Jak se signál jmenuje v programu, najdeš podle čísla GPIO v tabulce [Piny ESP32](#piny-esp32)
+  ve sloupci *V programu* – například štítek `PPG · IO39` je v programu `PPG`.
 - **▽ VGND** je virtuální zem 1,65 V, tedy polovina napájení. Zesilovače mají jen 0 V a 3,3 V, proto se
   analogové signály „houpou“ kolem 1,65 V a mohou jít nahoru i dolů.
 - **Žlutý obdélník** na liště je propojka ve výchozí poloze.
@@ -58,34 +58,35 @@ Schéma je rozdělené na 7 listů podle funkčních bloků. Všechny listy najd
 
 ## Piny ESP32
 
-Seřazeno podle čísla GPIO. Sloupec *Knihovna* je název konstanty v `Biotelemetrie.h`.
+Seřazeno podle čísla GPIO. Sloupec *V programu* je název pinu z knihovny `Biotelemetrie.h` –
+stejný jako popisek na desce. Funguje i číslo z desky, třeba `D13`.
 
-| GPIO | Pin DevKitu | Knihovna | Funkce na desce | Směr |
+| GPIO | Pin DevKitu | V programu | Funkce na desce | Směr |
 |---|---|---|---|---|
-| IO0 | BOOT | `PIN_BOOT` | tlačítko BOOT na DevKitu | vstup, stisk = LOW |
-| IO2 | D2 | `PIN_VIBRO` | vibrační motorek přes tranzistor Q1 (BSS138) | výstup, PWM |
-| IO4 | D4 | `PIN_TOUCH` | dotyková plôška kolem PPG senzoru (touch T0) | dotykový vstup |
-| IO5 | D5 | – | SV13 pin 3 (SPI CS) | volný |
-| IO12 | D12 | – | SV13 pin 8 | volný |
-| IO13 | D13 | `PIN_BUZZER` | piezo P1 | výstup, PWM (tón) |
-| IO14 | D14 | `PIN_PPG_IR` | infračervená LED senzoru PPG (D2) | výstup |
-| IO15 | D15 | `PIN_PPG_R` | červená LED senzoru PPG (D1) | výstup |
-| IO16 | RX2 | `PIN_BTN1` | horní tlačítko | vstup, stisk = LOW |
-| IO17 | TX2 | `PIN_BTN2` | dolní tlačítko | vstup, stisk = LOW |
-| IO18 | D18 | – | SV13 pin 5 (SPI CLK) | volný |
-| IO19 | D19 | – | SV13 pin 7 (SPI MISO) | volný |
-| IO21 | D21 | `PIN_SDA` | I2C data: OLED, MPU6050, SV12, SV13 | I2C |
-| IO22 | D22 | `PIN_SCL` | I2C hodiny: OLED, MPU6050, SV12, SV13 | I2C |
-| IO23 | D23 | – | SV13 pin 9 (SPI MOSI) | volný |
-| IO25 | D25 | `PIN_DAC_THR` | DAC1: práh komparátoru IC4C | analogový výstup |
-| IO26 | D26 | `PIN_DAC_GEN` | DAC2 na SV13 pin 11 | analogový výstup |
-| IO27 | D27 | `PIN_LED` | data pro 5× RGB LED WS2812B | výstup |
-| IO32 | D32 | `PIN_PWM_GEN` | SV13 pin 10 | volný (v demu generátor PWM) |
-| IO33 | D33 | `PIN_IN_A` | SV11 pin 3 a SV13 pin 12 | analogový i digitální vstup/výstup |
-| IO34 | D34 | `PIN_IN_B` | SV11 pin 4, zároveň INT z MPU6050 | jen vstup |
-| IO35 | D35 | `PIN_BIO_INT` | výstup komparátoru (LOW = signál nad prahem) | jen vstup |
-| IO36 | VP | `PIN_BIO` | signál EKG/EMG (výběr propojkou SV9) | analogový vstup |
-| IO39 | VN | `PIN_PPG` | signál PPG | analogový vstup |
+| IO0 | BOOT | `BOOT` | tlačítko BOOT na DevKitu | vstup, stisk = LOW |
+| IO2 | D2 | `Vibrator` | vibrační motorek přes tranzistor Q1 (BSS138) | výstup, PWM |
+| IO4 | D4 | `FinTouch` | dotyková plôška kolem PPG senzoru (touch T0) | dotykový vstup |
+| IO5 | D5 | `CS` | SV13 pin 3 (SPI CS) | volný |
+| IO12 | D12 | `touch5` | SV13 pin 8 | volný |
+| IO13 | D13 | `PiezoBuzz` | piezo P1 | výstup, PWM (tón) |
+| IO14 | D14 | `PPG_IR` | infračervená LED senzoru PPG (D2) | výstup |
+| IO15 | D15 | `PPG_R` | červená LED senzoru PPG (D1) | výstup |
+| IO16 | RX2 | `BTN1` | horní tlačítko | vstup, stisk = LOW |
+| IO17 | TX2 | `BTN2` | dolní tlačítko | vstup, stisk = LOW |
+| IO18 | D18 | `CLK` | SV13 pin 5 (SPI CLK) | volný |
+| IO19 | D19 | `MISO` | SV13 pin 7 (SPI MISO) | volný |
+| IO21 | D21 | `SDA` | I2C data: OLED, MPU6050, SV12, SV13 | I2C |
+| IO22 | D22 | `SCL` | I2C hodiny: OLED, MPU6050, SV12, SV13 | I2C |
+| IO23 | D23 | `MOSI` | SV13 pin 9 (SPI MOSI) | volný |
+| IO25 | D25 | `BioTHRS` | DAC1: práh komparátoru IC4C | analogový výstup |
+| IO26 | D26 | `DAC2` | DAC2 na SV13 pin 11 (v demu generátor průběhů a PWM) | analogový výstup |
+| IO27 | D27 | `WS2812` | data pro 5× RGB LED WS2812B | výstup |
+| IO32 | D32 | `touch9` | SV13 pin 10 | volný |
+| IO33 | D33 | `DI`, `touch8` | SV11 pin 3 a SV13 pin 12 | analogový i digitální vstup/výstup |
+| IO34 | D34 | `AI` | SV11 pin 4, zároveň INT z MPU6050 | jen vstup |
+| IO35 | D35 | `BioINT` | výstup komparátoru (LOW = signál nad prahem) | jen vstup |
+| IO36 | VP | `BioAmp` | signál EKG/EMG (výběr propojkou SV9) | analogový vstup |
+| IO39 | VN | `PPG` | signál PPG | analogový vstup |
 
 Ostatní piny DevKitu: **3V3** napájí celou desku, **GND** je zem, **TX0/RX0** (IO1/IO3) jsou obsazené
 převodníkem USB pro sériovou linku a deska je nepoužívá, **VIN** (5 V z USB) deska nepoužívá, **EN** je reset.
@@ -206,7 +207,7 @@ kondenzátor C2. Saturaci kyslíkem (SpO2) demo odhaduje z poměru pulzů při �
 světle. Okysličená a odkysličená krev totiž pohlcují tyhle dvě barvy různě.
 
 **Dotyková plôška** kolem senzoru je připojená na **IO4** (dotykový vstup T0). Když na senzoru leží prst,
-hodnota `touchRead(PIN_TOUCH)` výrazně klesne. Tak program pozná, že může měřit.
+hodnota `touchRead(FinTouch)` výrazně klesne. Tak program pozná, že může měřit.
 
 ### EKG a EMG (listy 4 a 5)
 
@@ -247,7 +248,7 @@ EKG/EMG) s **prahem**, který nastaví program na **DAC IO25**:
 - signál **pod** prahem: BIO_INT = HIGH, D5 nesvítí.
 
 Rezistor R47 (220 kΩ) přidává malou hysterezi (asi 0,1 V), aby výstup při průchodu prahem nekmital.
-V programu: `dacWrite(PIN_DAC_THR, 0–255)` nastaví práh 0 až 3,3 V a `digitalRead(PIN_BIO_INT)` přečte
+V programu: `dacWrite(BioTHRS, 0–255)` nastaví práh 0 až 3,3 V a `digitalRead(BioINT)` přečte
 výsledek. Na IO35 jde zachytit i přerušení, takže ESP32 může reagovat na každý tep okamžitě.
 
 ### Tlačítka (list 6)
@@ -329,8 +330,8 @@ Pin **INT** modulu GY-521 dosedne do SV11 pin 4 (IO34).
 |---|---|
 | 1 | +3V3_SAFE |
 | 2 | GND |
-| 3 | IO33 (`PIN_IN_A`): analog i digitál, vstup i výstup |
-| 4 | IO34 (`PIN_IN_B`): jen vstup; se zasunutým GY-521 je na něm INT z MPU6050 |
+| 3 | IO33 (`DI`): analog i digitál, vstup i výstup |
+| 4 | IO34 (`AI`): jen vstup; se zasunutým GY-521 je na něm INT z MPU6050 |
 
 ### Rozšiřující konektor (SV13, 2×7)
 
@@ -340,7 +341,7 @@ Pin **INT** modulu GY-521 dosedne do SV11 pin 4 (IO34).
 | 3 | CS (IO5) | | 4 | SCL (IO22) |
 | 5 | CLK (IO18) | | 6 | SDA (IO21) |
 | 7 | MISO (IO19) | | 8 | IO12 |
-| 9 | MOSI (IO23) | | 10 | IO32 (PWM) |
+| 9 | MOSI (IO23) | | 10 | IO32 |
 | 11 | IO26 (DAC2) | | 12 | IO33 |
 | 13 | GND | | 14 | GND |
 

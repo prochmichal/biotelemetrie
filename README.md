@@ -53,7 +53,6 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | AI/D34, DI/D33 | `AI`, `DI` | lišta Analog (D34 jen vstup) |
 | BOOT (na DevKitu) | `BOOT` | tlačítko BOOT |
 
-   Starší názvy `PIN_BTN1`, `PIN_BUZZER`, `PIN_PPG`… fungují dál.
 
 ### Potřebné knihovny
 
