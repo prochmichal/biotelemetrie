@@ -151,31 +151,18 @@ Celý program je v `L14_Plotter.ino`.
 5. ★★★ Pošli do plotteru zrychlení X, Y, Z z lekce 12 (tři křivky, 25 bodů za sekundu). Ťukni
    prstem do desky a zkus filtrem `prumer10` ťuknutí vyhladit.
 
-## AI jako pomocník
-Plotter je skvělý pomocník i při práci s AI: hned vidíš, jestli program dělá to, co tvrdí. Úkoly
-zkus nejdřív sám a AI používej na vysvětlení, nápovědu a kontrolu. **Programu musíš rozumět ty** –
-AI se plete stejně sebejistě, jako když má pravdu.
+## Na co si dát pozor
+- Plotter pozná křivky jen z řádků ve tvaru `název:hodnota`, oddělených čárkou, s názvem bez mezer
+  a s `println` na konci.
+- Plotter ukáže nejvýš 8 křivek a jen posledních 50 bodů – rychlý signál proto posílej **zředěný**
+  (třeba každý 10. vzorek).
+- Pravidelně se vzorkuje přes `micros()`, ne pomocí `delay()`.
+- Filtr (průměr) musí dostat **každý** vzorek, i když do plotteru posíláš jen každý desátý.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč je pro pravidelné vzorkování lepší hlídat čas přes `micros()` a `posledniVzorek += PERIODA_US`,
-> než dát na konec `loop()` `delay(4)`? Vždyť 4 ms jsou 4 ms.“
-
-Vysvětlení si ověř pokusem (je to vlastně úkol 3): počítej vzorky a jednou za sekundu vypiš, kolik
-jich bylo – nejdřív s `delay(4)` na konci `loop()`, pak s hlídáním času přes `micros()`. Kde vyjde
-přesně 250? Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že posílá řádky ve tvaru `název:hodnota`, oddělené čárkou, s názvem bez mezer a s `println`
-  na konci – jinak plotter křivky nepozná,
-- že posílá nejvýš 8 křivek a rychlý signál **zředěný** (třeba každý 10. vzorek) – plotter ukazuje
-  jen posledních 50 bodů,
-- že vzorkuje pravidelně přes `micros()`, ne pomocí `delay()`,
-- že filtr (průměr) počítá z **každého** vzorku, i když do plotteru posílá jen každý desátý.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „vzorkuj PPG 250× za sekundu, spočítej klouzavý
-průměr z 10 vzorků (40 ms) a do plotteru pošli každý 10. vzorek – surový signál i průměr“. Nahraje
-se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl vzorkovat PPG 250× za sekundu, počítat klouzavý průměr z 10 vzorků (40 ms)
+a do plotteru posílat každý 10. vzorek – surový signál i průměr. Nahraje se, ale nedělá, co má.
+Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -234,8 +221,8 @@ void loop() {
 }
 ```
 (Nahoře přidej `unsigned long posledniVzorek = 0;` a do `setup()` `posledniVzorek = micros();`.)
-AI tyhle chyby dělá, protože `delay()` je v návodech na Arduino všude. A počítat průměr jen při
-odeslání vypadá jako šikovná úspora – dokud se nepodíváš, z jakých vzorků vlastně je.
+Obě chyby jsou časté: `delay()` je v návodech na Arduino všude. A počítat průměr jen při odeslání
+vypadá jako šikovná úspora – dokud se nepodíváš, z jakých vzorků vlastně je.
 </details>
 
 ## Co dál

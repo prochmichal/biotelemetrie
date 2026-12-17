@@ -172,28 +172,17 @@ tu neřídí čas jako u míčku, ale naměřený signál. Celý program je v `L
    každými dvěma sousedními body. Nová hodnota přijde vpravo, starší se posouvají doleva. Získáš
    pulzní křivku jako na monitoru u lůžka.
 
-## AI jako pomocník
-AI ti s kreslením na displej ráda pomůže – ale **programu musíš rozumět ty**. Úkoly zkus nejdřív
-sám, souřadnice si klidně načrtni na papír. AI používej na vysvětlení, nápovědu a kontrolu.
-A dávej pozor: zrovna u souřadnic se AI plete často, a přitom velmi sebejistě.
+## Na co si dát pozor
+- Displej na desce má řadič **SH1106** – zakládej ho jako `U8G2_SH1106_128X64_NONAME_F_HW_I2C`.
+  S ovladačem pro SSD1306 je obraz posunutý nebo rozsypaný.
+- Na displeji roste y **dolů**. Větší hodnota má být na displeji výš, takže musí mít **menší** y.
+- `map()` výsledek neořízne – ohlídej ho funkcí `constrain()`, jinak tvar „vyjede“ z rámečku nebo
+  z displeje.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč musím u animace v každém snímku nejdřív zavolat `clearBuffer()` a na konci `sendBuffer()`?
-> Co se stane, když `clearBuffer()` vynechám?“
-
-Vysvětlení si ověř pokusem: v programu s míčkem z kroku 2 dej řádek `u8g2.clearBuffer();` do
-komentáře (`//`) a nahraj. Co zůstává na displeji za míčkem? Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že displej zakládá jako SH1106 (`U8G2_SH1106_128X64_NONAME_F_HW_I2C`) – s ovladačem pro SSD1306
-  je obraz posunutý nebo rozsypaný,
-- že počítá s tím, že y roste **dolů**: větší hodnota má být na displeji výš, tedy mít **menší** y,
-- že výsledek `map()` ořízne pomocí `constrain()` – jinak tvar „vyjede“ z rámečku nebo z displeje.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „svislý sloupec vpravo ať roste odspodu podle
-napětí PPG – jako sloupeček na pulzním oxymetru“. Nahraje se, ale nedělá, co má. Než rozbalíš
-řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl kreslit vpravo svislý sloupec, který roste odspodu podle napětí PPG – jako
+sloupeček na pulzním oxymetru. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct
+proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <U8g2lib.h>
@@ -229,12 +218,9 @@ Aby rostl odspodu, musí jeho horní roh ležet ve výšce `64 - vyska`:
   u8g2.drawBox(100, 64 - vyska, 20, vyska);
 ```
 Druhá drobnost je `constrain`: když napětí přeleze 3000 mV, `map()` vrátí víc než 64 a sloupec by
-vyjel z displeje. AI tuhle chybu dělá často, protože v grafech z matematiky roste y nahoru. A klidně
-k tomu napíše sebejistý komentář „roste odspodu“, i když kód dělá něco jiného.
+vyjel z displeje. Tahle chyba je častá, protože v grafech z matematiky roste y nahoru. A jak vidíš,
+komentář „roste odspodu“ ještě neznamená, že to kód opravdu dělá.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (ručička vrcholu), nech si od AI napsat její verzi. V čem se
-liší? Která je čitelnější? A padá ručička u AI opravdu pomalu – nebo skočí rovnou dolů?
 
 ## Co dál
 ← [Lekce 10 – Displej: text](../L10_Displej_text/README.md)

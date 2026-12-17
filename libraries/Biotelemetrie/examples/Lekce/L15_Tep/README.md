@@ -165,31 +165,16 @@ Signál se po přiložení prstu 1–4 sekundy ustaluje, první pípnutí proto 
 5. ★★★ Spočítej tep sám z intervalu mezi svými údery (`60000 / (teď - posledniUder)`) a ukaž ho
    vedle `ppg.tep()`. Proč tvoje číslo víc skáče? (Nápověda: medián.)
 
-## AI jako pomocník
-Měření tepu je složité a AI ti může dobře vysvětlit, co se děje uvnitř knihovny. Ale **programu
-musíš rozumět ty**: úkoly zkus nejdřív sám a od AI chtěj vysvětlení, nápovědu nebo kontrolu.
-Funkce `ppg` má jen tahle deska, takže si je AI ráda domýšlí – a tváří se přitom jistě.
+## Na co si dát pozor
+- Když běží `ppg.tep()`, nečti pin `PPG` sám přes `analogRead` – signál ti dá `ppg.signal()`.
+- `ppg.tep()` vrací **0**, dokud tep není změřený – nula neznamená „pomalý tep“.
+- `tone(…, ms)` volej jen při události (úder, změna), ne v každém průchodu `loop()` – v jádře 3.x
+  se tóny řadí do fronty.
+- Knihovna desky umí jen to, co najdeš v `Biotelemetrie.h` – třeba funkci `ppg.spo2()` nemá.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Jak může `ppg.tep()` měřit tep, i když můj `loop()` zrovna dělá něco jiného, třeba kreslí
-> na displej? Co je to úloha (task), která běží na pozadí?“
-
-Vysvětlení si ověř pokusem: do programu z kroku 1 přidej na konec `loop()` řádek `delay(300);`
-a polož prst na senzor. Měří se tep pořád? A jak by s takovým `delay()` vypadala křivka pulzu
-z lekce 14? Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že při běžícím `ppg.tep()` nečte pin `PPG` sama přes `analogRead` – správně je `ppg.signal()`,
-- že počítá s tím, že `ppg.tep()` vrací **0**, dokud tep není změřený – nula není „pomalý tep“,
-- že `tone(…, ms)` volá jen při události (úder, změna), ne v každém průchodu `loop()` – v jádře 3.x
-  se tóny řadí do fronty,
-- že nepoužívá funkce, které knihovna nemá (třeba `ppg.spo2()`) – co knihovna umí, najdeš
-  v `Biotelemetrie.h`.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „ukaž tep na displeji, a když je pod 50 nebo nad
-120, ať se objeví Pozor! a deska pípne“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus
-říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl ukazovat tep na displeji, a když je pod 50 nebo nad 120, ukázat „Pozor!“
+a pípnout. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <U8g2lib.h>
@@ -241,8 +226,8 @@ Oprava (nad `setup()` přidej `unsigned long posledniPip = 0;`):
     }
   }
 ```
-Že 0 znamená „zatím nezměřeno“, je domluva knihovny desky – AI ji bez popisu desky nezná. A frontu
-tónů má až nové jádro ESP32, většina návodů na internetu je starší.
+Že 0 znamená „zatím nezměřeno“, je domluva knihovny desky. A frontu tónů má až nové jádro ESP32 –
+většina návodů na internetu je starší a o ní nepíše.
 </details>
 
 ## Co dál

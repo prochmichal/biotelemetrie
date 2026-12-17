@@ -155,29 +155,19 @@ v `L03_Tlacitka.ino`.
 4. ★★★ Dlouhý stisk: krátký stisk `BTN1` LED přepne jako dosud, ale podržení déle než 1 s ji
    vždy vypne – jako vypínač přístroje. Zapamatuj si čas stisku a při puštění změř, jak dlouho trval.
 
-## AI jako pomocník
-S AI se programuje rychleji – ale **pochopit program musíš ty**. Každý úkol nejdřív zkus vyřešit
-sám. AI se hodí na vysvětlení, nápovědu a kontrolu, ne na opisování hotových řešení. A pozor:
-plete se a zní přitom velmi přesvědčivě.
+## Na co si dát pozor
+- Na **stisk** (hranu) zareaguje jen program, který si pamatuje stav z minulého průchodu –
+  samotné „je stisknuto“ nestačí.
+- Zákmity neošetřuj přes `delay()` – ten blokuje program (lekce 02). Správně je `millis()`.
+- Každé tlačítko potřebuje vlastní proměnné (`minule1`, `minule2`…) – při kopírování bloku se
+  snadno spletou.
+- Tlačítka BTN1 a BTN2 mají na desce kondenzátor, který zákmity z velké části vyhladí. Ošetření
+  v programu se ale hodí i tak – jiná tlačítka a spínače takový filtr nemají.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Co jsou zákmity tlačítka a proč kvůli nim může program jeden stisk započítat několikrát? Jak pomůže, když po každé změně 50 ms další změny ignoruju?“
-
-Vysvětlení si ověř pokusem: v programu z kroku 4 nastav `ZAKMITY` na `0`, dvacetkrát stiskni
-`BTN1` a počítej, kolikrát stisk „nezabral“. Sedí to s tím, co AI tvrdila? Možná vyjde, že skoro
-nikdy: tlačítka na desce mají kondenzátor, o kterém AI z popisu desky neví. Její vysvětlení platí
-obecně, jen tahle deska je proti zákmitům odolnější – a to zjistíš jen pokusem.
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód s tlačítky, zkontroluj:
-- že reaguje na **stisk** (hranu) – pamatuje si stav z minulého průchodu, nestačí jí „je stisknuto“,
-- že zákmity neošetřuje přes `delay()` – ten blokuje program (lekce 02), správně je `millis()`,
-- že každé tlačítko má vlastní proměnné (`minule1`, `minule2`…) – při kopírování bloku je AI ráda
-  splete.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Každý stisk BTN1 ať LED přepne – zapne, nebo
-vypne. Ošetři zákmity.“ Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co
-bys změnil.
+## Najdi chybu
+Tenhle program měl každým stiskem BTN1 LED přepnout – zapnout, nebo vypnout – a ošetřit
+zákmity. Nahraje se, ale nedělá, co má.
+Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -215,7 +205,8 @@ nevidí. Program si musí pamatovat **obě** hrany, stisk i puštění, proto ř
     minule1 = stav1;          // zapamatuj si každou změnu: stisk i puštění
     if (stav1 == LOW) {       // tlačítko se právě stisklo
 ```
-AI tuhle chybu udělá, když se snaží kód „zjednodušit“: zdá se jí, že puštění tlačítka nás nezajímá.
+Tahle chyba vznikne snadno, když se kód snažíš „zjednodušit“: zdá se, že puštění tlačítka nás
+nezajímá.
 </details>
 
 ## Co dál

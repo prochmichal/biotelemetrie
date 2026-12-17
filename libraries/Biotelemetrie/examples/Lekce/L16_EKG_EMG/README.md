@@ -218,33 +218,20 @@ Celý program je v `L16_EKG_EMG.ino`.
    obálka, kterou spočítal obvod na desce. Nastav práh tak, aby LED D5 svítila jen při stahu,
    a podle `BioINT` zapínej vibrace – svalový spínač skoro bez programu.
 
-## AI jako pomocník
-U biosignálů platí dvojnásob: **programu musíš rozumět ty**. AI neví, jak máš nastavené propojky
-ani jak jsou nalepené elektrody – a sebejistě ti napíše i nesmysl. Úkoly zkus nejdřív sám a od AI
-chtěj vysvětlení, nápovědu nebo kontrolu. A ať ti AI napíše cokoli: elektrody připojuj **jen
-k desce napájené z baterie** (notebook odpojený od nabíječky nebo powerbanka).
-
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč u EMG nestačí spočítat obyčejný průměr signálu a musím nejdřív vzít absolutní hodnotu
-> (usměrnit)? Co je to obálka?“
-
-Vysvětlení si ověř pokusem: v programu z kroku 2 dočasně vynech `abs()`, tedy
-`sila = sila + ((mv - zaklad) - sila) * 0.02;`. Zatni pěst a sleduj v plotteru křivku `sila`.
-Roste se stahem jako předtím? Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že netvrdí, že režim přepne program: EKG/EMG volí **propojky SV2** (vždy všechny tři), surový
-  signál nebo obálku SV9 a vstup komparátoru SV10,
-- že vzorkuje pravidelně přes `micros()` (500 Hz) bez `delay()` a filtry počítá s **každým** vzorkem,
-- že filtr 50 Hz průměruje přesně jednu periodu sítě (20 ms): při 500 Hz je to 10 vzorků, při jiné
-  vzorkovací frekvenci jiný počet,
-- že čte komparátor správně: `digitalRead(BioINT) == LOW` = signál **nad** prahem, a práh nastavuje
+## Na co si dát pozor
+- Režim nepřepíná program: EKG/EMG volí **propojky SV2** (vždy všechny tři), surový signál nebo
+  obálku SV9 a vstup komparátoru SV10.
+- Vzorkuj pravidelně přes `micros()` (500 Hz) bez `delay()` a filtry počítej s **každým** vzorkem.
+- Filtr 50 Hz průměruje přesně jednu periodu sítě (20 ms): při 500 Hz je to 10 vzorků, při jiné
+  vzorkovací frekvenci jiný počet.
+- Komparátor: `digitalRead(BioINT) == LOW` znamená signál **nad** prahem. Práh se nastavuje
   `dacWrite(BioTHRS, 0–255)`, ne v milivoltech.
 
-**Najdi chybu.** Tenhle kód napsala AI na zadání „při každém stahu svalu ať deska jednou pípne“.
-Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil. (Když ho
-budeš zkoušet, platí stejná pravidla bezpečnosti: deska jen na baterii.)
+## Najdi chybu
+Tenhle program měl při každém stahu svalu jednou pípnout. Nahraje se, ale nedělá, co má. Než
+rozbalíš řešení, zkus říct proč – a co bys změnil. (Když ho budeš zkoušet, platí stejná pravidla
+bezpečnosti: elektrody připojuj **jen k desce napájené z baterie** – notebook odpojený od nabíječky
+nebo powerbanka.)
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -288,13 +275,9 @@ bool stah = false;                        // nad setup()
       stah = false;                       // konec až pod 70 % prahu
     }
 ```
-AI chybu dělá, protože větu „když je sval stažený, pípni“ přeloží doslova na `if`. Rozdíl mezi
-stavem (sval je stažený) a událostí (stah právě začal) si musíš hlídat ty.
+Chyba vznikne snadno, když se věta „když je sval stažený, pípni“ přeloží doslova na `if`. Rozdíl
+mezi stavem (sval je stažený) a událostí (stah právě začal) je potřeba hlídat.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (svalový vypínač), nech si od AI napsat její verzi. Co je
-jinak? Která je čitelnější? A přepne AI vibrace jednou za stah – nebo vypínač „cvaká“ celou dobu,
-co sval držíš?
 
 ## Co dál
 ← [Lekce 15 – Tep z prstu](../L15_Tep/README.md)

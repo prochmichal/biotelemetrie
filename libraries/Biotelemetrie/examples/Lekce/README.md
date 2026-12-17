@@ -11,12 +11,12 @@ Každá lekce stojí na těch předchozích: začni lekcí 01 a postupuj popořa
    v Arduino IDE v *Soubor → Příklady → Biotelemetrie → Lekce*.
 3. **Postupuj po krocích** – každý krok přidá kousek kódu. Program si piš sám, hotové řešení je až na konci.
 4. **Úkoly** – ★ zvládne každý, ★★ chce chvilku přemýšlet, ★★★ je výzva.
-5. **AI jako pomocník, ne autor** – cílem kurzu je, abys kódu **rozuměl a uměl ho napsat sám**.
-   AI ti pomůže vysvětlit princip, dát nápovědu nebo zkontrolovat tvůj program – do AI vlož
-   [popis desky pro AI](../../extras/PRO_AI.md) a ptej se. Co AI napíše, ale **vždy kriticky prověř**:
-   přečti každý řádek, zkus říct, co dělá, a ověř to na desce. AI se plete, a často velmi sebejistě.
-   Každá lekce má proto část *AI jako pomocník* s otázkou k ověření, seznamem typických chyb AI
-   a cvičením *Najdi chybu*.
+5. **Na co si dát pozor a Najdi chybu** – na konci každé lekce jsou typické záludnosti a krátký program
+   s chybou. Najdi ji dřív, než rozbalíš řešení – číst cizí kód a hledat v něm chyby je stejně důležité
+   jako psát vlastní.
+
+Když si s něčím nevíš rady, můžeš se zeptat i AI (ChatGPT a podobně) – aby znala tuhle desku, vlož do ní
+nejdřív [popis desky pro AI](../../extras/PRO_AI.md). Programu ale vždycky musíš rozumět ty.
 
 Deska se kdykoli vrátí do původního dema podržením tlačítka **BOOT na 10 sekund**.
 

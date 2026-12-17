@@ -21,7 +21,7 @@ Program pro Arduino má vždy dvě části:
 - `loop()` – opakuje se **stále dokola**, dokud má deska proud.
 
 Knihovna `Biotelemetrie.h` pojmenovává piny tak, jak jsou popsané na desce: místo čísla 15 píšeš
-`PPG_R`, místo 16 `BTN1`. Kód je pak čitelnější a AI mu rozumí. Tlačítka mají i srozumitelnější
+`PPG_R`, místo 16 `BTN1`. Kód je pak čitelnější. Tlačítka mají i srozumitelnější
 jména: `BTN_UP` (= `BTN1`, horní) a `BTN_DOWN` (= `BTN2`, dolní) – použij, co se ti líp čte.
 
 ## Krok za krokem
@@ -76,26 +76,17 @@ Teď LED svítí a stiskem horního tlačítka zhasne. Celý program je v `L01_L
 3. ★★ Druhé tlačítko `BTN2` ať rozsvítí infračervenou LED a `BTN1` červenou.
 4. ★★★ Rozsviť LED jen tehdy, když jsou stisknutá **obě** tlačítka naráz (operátor `&&`).
 
-## AI jako pomocník
-AI ti s programováním pomůže – ale **program musíš rozumět ty**. Úkoly zkus nejdřív sám.
-AI používej na vysvětlení, nápovědu a kontrolu, ne na hotová řešení. A nevěř jí naslepo:
-plete se, a často velmi sebejistě.
+## Na co si dát pozor
+- Tlačítko je stisknuté, když čte **`LOW`** – na desce je u něj odpor do 3,3 V. V příkladech
+  pro jiné desky bývá zapojení obrácené (stisk = `HIGH`).
+- `LED_BUILTIN` u desky ESP32 Dev Module neexistuje (překlad skončí chybou) a na pinu 2 je na desce
+  Biotelemetrie vibrační motorek, ne LED. Používej názvy pinů z desky: `PPG_R`, `BTN1`…
+- Řádek `#include <Biotelemetrie.h>` nemaž – bez něj program nezná názvy pinů a deska se nedá
+  vrátit do dema tlačítkem BOOT.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč u tlačítka BTN1 na desce Biotelemetrie znamená stisk `LOW`, a ne `HIGH`? Vysvětli to jednoduše.“
-
-Vysvětlení si ověř pokusem: vypiš si stav tlačítka (`digitalRead(BTN1)`) do LED a sleduj, kdy svítí.
-Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že nepoužívá `LED_BUILTIN` ani pin 2 jako „vestavěnou LED“ – u desky ESP32 Dev Module `LED_BUILTIN`
-  neexistuje (překlad skončí chybou) a na pinu 2 je na desce Biotelemetrie vibrační motorek,
-- že tlačítko čte správně: **stisk = `LOW`**,
-- že nechala řádek `#include <Biotelemetrie.h>` a používá názvy pinů z desky (`PPG_R`, `BTN1`).
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „LED ať svítí, dokud držím BTN1“. Nahraje se,
-ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl rozsvítit LED, dokud držíš BTN1. Nahraje se, ale nedělá, co má.
+Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -116,8 +107,8 @@ void loop() {
 
 Na desce je u tlačítka odpor do 3,3 V, takže v klidu pin čte `HIGH` a **stisk** ho stáhne na `LOW`.
 Podmínka `== HIGH` proto platí, když tlačítko stisknuté **není** – LED svítí přesně obráceně.
-Správně je `if (digitalRead(BTN1) == LOW)`. AI to často splete, protože na jiných deskách bývá
-tlačítko zapojené obráceně.
+Správně je `if (digitalRead(BTN1) == LOW)`. Tuhle chybu snadno udělá každý, kdo zná tlačítka
+z jiných desek – tam bývají zapojená obráceně.
 </details>
 
 ## Co dál

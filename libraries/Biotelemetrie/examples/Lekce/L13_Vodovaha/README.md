@@ -122,32 +122,18 @@ navíc svítí všech 5 LED zeleně a na displeji je nápis „Vodorovně“. Ce
    a dál zobrazuj `nx - nulaX`. Vodováha pak funguje i na šikmém stole. Tak se kalibrují i lékařské
    goniometry.
 
-## AI jako pomocník
-Náklon je kus matematiky (úhly, `atan2`) a AI ji umí pěkně vysvětlit. Úkoly ale zkus nejdřív sám
-a od AI chtěj vysvětlení, nápovědu nebo kontrolu – ne hotové řešení. **Programu musíš rozumět ty.**
-A ověřuj na desce: AI často splete směr nebo osu, a sama to nepozná.
+## Na co si dát pozor
+- Funkce `naklonX()` a `naklonY()` musí dostat hodnoty **po** převodu `osyDesky()`. Když počítáš
+  úhel sám přes `atan2`, použij i tam osy desky.
+- `atan2` vrací úhel v radiánech – na stupně ho převeď `* RAD_TO_DEG`.
+- Směry: `naklonX > 0` = pravý okraj níž, `naklonY > 0` = spodní okraj níž – a na displeji y roste
+  dolů.
+- Vibrace nebo pípnutí má přijít jen **jednou**, když deska do vodorovné polohy přijde (stav
+  a hystereze), ne v každém průchodu `loop()`.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč náklon spočítaný z akcelerometru platí, jen když deska stojí nebo se hýbe pomalu? A co přesně
-> dělá filtr `MPU6050_BAND_10_HZ`?“
-
-Vysvětlení si ověř pokusem: polož desku s hotovým programem na stůl a rychle s ní posouvej sem
-a tam do stran – nenakláněj ji. Zůstane kulička v terčíku? Pak v `setup()` změň filtr na
-`MPU6050_BAND_260_HZ` a zkus to znovu. Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že `naklonX` a `naklonY` dostávají hodnoty **po** `osyDesky()` – a když AI počítá úhel sama
-  přes `atan2`, že i tam použije osy desky,
-- že výsledek `atan2` převádí z radiánů na stupně (`* RAD_TO_DEG`),
-- že směry sedí: `naklonX > 0` = pravý okraj níž, `naklonY > 0` = spodní okraj níž – a na displeji
-  y roste dolů,
-- že vibruje nebo pípá jen **jednou**, když deska do vodorovné polohy přijde (stav a hystereze),
-  ne v každém průchodu `loop()`.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „goniometr: ukaž velkým písmem, o kolik stupňů je
-deska nakloněná dopředu nebo dozadu“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct
-proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl být goniometr: ukázat velkým písmem, o kolik stupňů je deska nakloněná dopředu
+nebo dozadu. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <Adafruit_MPU6050.h>
@@ -191,12 +177,9 @@ Obojí vyřeší knihovna desky:
   osyDesky(x, y, z);                      // osy modulu -> osy desky
   float uhel = naklonY(x, y, z);          // [°], > 0 = spodní okraj níž
 ```
-AI chybu dělá, protože běžný modul MPU6050 leží naplocho a vzorec `atan2(y, z)` pro něj zhruba
-funguje. Že je na téhle desce modul otočený, ví jen z popisu desky – a i tak na to občas zapomene.
+Tuhle chybu snadno udělá každý, kdo zná běžný modul MPU6050: ten leží naplocho a vzorec
+`atan2(y, z)` pro něj zhruba funguje. Na téhle desce je ale modul otočený.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (parkovací senzor), nech si od AI napsat její verzi. Co je
-jinak? Která je čitelnější? A nepoužila AI na pípání `delay()` – kutálí se kulička pořád plynule?
 
 ## Co dál
 ← [Lekce 12 – Akcelerometr](../L12_Akcelerometr/README.md)

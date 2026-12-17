@@ -147,28 +147,16 @@ Stiskni `BTN1` – LED okamžitě zrychlí, pusť – zpomalí. Celý program je
    3× za sekundu – obě současně, bez `delay()`. Potřebuješ dvě proměnné pro čas a dvě pro stav.
    Infračervené světlo uvidíš kamerou mobilu.
 
-## AI jako pomocník
-AI napíše program za pár sekund – **rozumět mu ale musíš ty**. Úkoly proto nejdřív zkus sám
-a AI ber jako parťáka, který vysvětlí, napoví nebo zkontroluje. Naslepo jí nevěř: chybuje,
-a často s naprostou jistotou.
+## Na co si dát pozor
+- Na desce Biotelemetrie je na GPIO2 vibrační motorek, ne LED. „Vestavěná LED“ (`LED_BUILTIN`
+  nebo pin `2`) z příkladů pro jiné desky ESP32 tu neexistuje – blikej třeba `PPG_R`.
+- Program, který má zároveň hlídat tlačítko, nesmí čekat v `delay()` – během čekání tlačítko
+  nevidí. Čas hlídej pomocí `millis()`.
+- Čas z `millis()` ukládej do `unsigned long`, ne do `int` – přesně tenhle typ `millis()` vrací.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč program, který bliká LED pomocí `delay()`, nereaguje na krátké ťuknutí do tlačítka, a program s `millis()` ano? Vysvětli to jednoduše.“
-
-Vysvětlení si ověř pokusem: v programu z kroku 3 změň ve větvi `else` pauzu `700` na `2000`
-a krátce ťukni do `BTN1`. Pak v programu z kroku 5 nastav `POMALU = 2000` a ťukni znovu.
-Který program si ťuknutí všimne? Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše program na blikání, zkontroluj:
-- že nebliká „vestavěnou LED“ (`LED_BUILTIN` nebo pin `2`) – na desce Biotelemetrie je na GPIO2
-  vibrační motorek,
-- že program, který má zároveň hlídat tlačítko, nečeká v `delay()` – hledej v něm `millis()`,
-- že čas z `millis()` ukládá do `unsigned long`, ne do `int`.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Bez `delay()` blikej LED jednou za sekundu“.
-Nahraje se, ale nedělá, co má – chyby jsou v něm dvě. Než rozbalíš řešení, zkus je najít a říct,
-co bys změnil.
+## Najdi chybu
+Tenhle program měl bez `delay()` blikat LED jednou za sekundu. Nahraje se, ale nedělá, co má –
+chyby jsou v něm dvě. Než rozbalíš řešení, zkus je najít a říct, co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -195,9 +183,9 @@ void loop() {
 ```
 <details><summary>Řešení</summary>
 
-**Špatný pin.** AI zvolila pin 2, protože na mnoha deskách s ESP32 je tam modrá LED. Na desce
-Biotelemetrie je ale na GPIO2 vibrační motorek – místo blikání se rozběhne motorek. Řádek
-`const int LED = 2;` smaž a místo `LED` piš `PPG_R`.
+**Špatný pin.** Pin 2 bývá v příkladech, protože na mnoha deskách s ESP32 je tam modrá LED.
+Na desce Biotelemetrie je ale na GPIO2 vibrační motorek – místo blikání se rozběhne motorek.
+Řádek `const int LED = 2;` smaž a místo `LED` piš `PPG_R`.
 
 **Proměnná, která zapomíná.** `posledniZmena` je deklarovaná **uvnitř** `loop()`, je tedy
 lokální: při každém průchodu vznikne znovu s hodnotou 0. Podmínka `ted - 0 >= 500` pak po první
@@ -206,11 +194,8 @@ jen slabé svícení. Deklaraci přesuň nad `setup()` mezi globální proměnn�
 ```cpp
 unsigned long posledniZmena = 0;   // globální: pamatuje si čas mezi průchody loop()
 ```
-AI proměnnou ráda píše tam, kde ji poprvé potřebuje – a přehlédne, že `loop()` začíná pořád znovu.
+Proměnnou je lákavé napsat tam, kde ji poprvé potřebuješ – jenže `loop()` začíná pořád znovu.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 2 (kontrolka 100 ms / 900 ms), nech si od AI napsat její verzi
-a porovnej je. Čím se liší? Která se ti čte líp? A dělá ta od AI opravdu totéž?
 
 ## Co dál
 ← [Lekce 01 – Rozsviť LED](../L01_LED/README.md)

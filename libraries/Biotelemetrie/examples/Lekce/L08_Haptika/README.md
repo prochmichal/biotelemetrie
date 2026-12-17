@@ -222,29 +222,18 @@ a silnou vibraci a každou změnu ucítíš. Celý program je v `L08_Haptika.ino
 5. ★★★ Vibrace ať sílí postupně: při každém „lub“ zvyš sílu o 15, a když dojde na 255, začni
    znovu od slabé – jako budík, který se pomalu přidává.
 
-## AI jako pomocník
-AI ti s programem pomůže – **pochopit ho ale musíš ty**. Úkoly nejdřív zkus sám a AI ber jako
-pomocníka na vysvětlení, nápovědu a kontrolu, ne jako zdroj hotových řešení. Nevěř jí naslepo:
-plete se, i když zní jistě – a vibraci sama necítí, tu musíš vyzkoušet ty.
-
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Jak může PWM zeslabit vibrační motorek, když pin umí jen 0 V a 3,3 V? Co je střída a proč se pro motorek volí frekvence 20 kHz?“
-
-Vysvětlení si ověř pokusem: v programu z kroku 3 změň v `ledcAttach` frekvenci `20000` na `500`
-a poslouchej. Co slyšíš? Pak vrať `20000` – zmizí to? Sedí to s tím, co AI tvrdila o frekvenci?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše program s vibracemi, zkontroluj:
-- že PWM nastavuje `ledcAttach(pin, frekvence, rozlišení)` a `ledcWrite(pin, střída)` – staré
-  `ledcSetup` a `ledcAttachPin` v jádře ESP32 3.x nejsou a program nepůjde přeložit,
-- že pulsy, které máš ucítit, trvají aspoň ~80 ms,
-- že po `ledcAttach` už motorek neovládá přes `digitalWrite`,
-- že program s vibrací přes PWM a zároveň se zvukem `tone()` volá na začátku `setup()`
+## Na co si dát pozor
+- PWM se nastavuje `ledcAttach(pin, frekvence, rozlišení)` a `ledcWrite(pin, střída)`. Starší
+  `ledcSetup` a `ledcAttachPin` z návodů na internetu v jádře ESP32 3.x nejsou a program s nimi
+  nepůjde přeložit.
+- Puls, který máš ucítit, musí trvat aspoň ~80 ms.
+- Po `ledcAttach` už motorek neovládej přes `digitalWrite`.
+- Program s vibrací přes PWM a zároveň se zvukem `tone()` musí na začátku `setup()` zavolat
   `setToneChannel(2);`.
 
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Po stisku BTN1 ať deska dvakrát krátce ťukne
-jako potvrzení“. Nahraje se, ale nedělá, co má – chyby jsou v něm dvě. Než rozbalíš řešení, zkus
-je najít a říct, co bys změnil.
+## Najdi chybu
+Tenhle program měl po stisku BTN1 dvakrát krátce ťuknout jako potvrzení. Nahraje se, ale nedělá,
+co má – chyby jsou v něm dvě. Než rozbalíš řešení, zkus je najít a říct, co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -275,12 +264,9 @@ funkcí `stiskBTN1()` z lekce 07 (zkopíruj ji i s jejími proměnnými):
 ```cpp
   if (stiskBTN1()) {                  // jen v okamžiku stisku
 ```
-AI délku pulsu jen odhaduje – nemůže si vyzkoušet, co ucítíš. A rozdíl mezi „je stisknuto“
-a „právě se stisklo“ přehlíží často.
+Délku pulsu je potřeba vyzkoušet na desce – od stolu ji jen odhadneš. A rozdíl mezi
+„je stisknuto“ a „právě se stisklo“ se přehlédne snadno.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (resuscitační metronom), nech si od AI napsat její verzi
-a porovnej je. Čím se liší? Která se ti čte líp? Ťuká ta od AI opravdu 110× za minutu?
 
 ## Co dál
 ← [Lekce 07 – Světelné efekty](../L07_Efekty/README.md)

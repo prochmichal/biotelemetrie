@@ -154,33 +154,21 @@ Celý program je v `L17_WiFi.ino`. Řádek „Návštěv stránky“ na displeji
    a ne každý mobil a síť to umí.
 5. ★★★ Obarvi tep na stránce: 50–100 /min zeleně, jinak oranžově (`<b style='color:green'>`).
 
-## AI jako pomocník
-Programy jsou teď delší a AI ti s nimi umí dobře pomoct: zkontroluje, jak je program rozdělený
-do funkcí, vysvětlí neznámou funkci z knihovny (`WiFi`, `WebServer`) nebo najde chybu. Pravidlo ale
-platí dál: **každý řádek, který nahraješ do desky, musíš umět vysvětlit**. Úkoly zkus nejdřív sám
-a AI ber jako kolegu, který se občas sebejistě splete.
+## Na co si dát pozor
+- Heslo ke školní WiFi (`heslo`) nikde nevypisuj – ani „pro kontrolu“ do Sériového monitoru, ani
+  na displej nebo stránku. Ke školní síti se připojuj přes `pripojWifi()`, název sítě a heslo do
+  programu nepiš.
+- V `loop()` musí pořád běžet `server.handleClient()` – žádný dlouhý `delay()`, čas hlídá
+  `millis()`.
+- Stránka potřebuje `<meta charset='utf-8'>` a odpověď `text/html; charset=utf-8`, jinak se čeština
+  rozsype.
+- Na vlastní síti desky (`WiFi.softAP`) nesmí stránka nic stahovat z internetu – ta síť internet
+  nemá.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Co přesně dělá `server.handleClient()` a proč se musí volat v `loop()` pořád dokola? Co se stane,
-> když bude v `loop()` `delay(3000)`?“
-
-Vysvětlení si ověř pokusem: přidej do `loop()` hotového programu `delay(3000);` a v prohlížeči
-stránku několikrát obnov. Jak rychle se načítá? Co dělá displej? Sedí to s tím, co AI tvrdila?
-(Pak `delay` zase smaž.)
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že nikde nevypisuje heslo ke školní WiFi (`heslo`) – ani „pro kontrolu“ do Sériového monitoru,
-  ani na displej nebo stránku – a že se připojuje přes `pripojWifi()`, ne s vymyšleným názvem sítě
-  a heslem,
-- že v `loop()` volá `server.handleClient()` a nemá tam dlouhý `delay()` – čas hlídá `millis()`,
-- že stránka má `<meta charset='utf-8'>` a odpověď `text/html; charset=utf-8`, jinak se čeština
-  rozsype,
-- že na vlastní síti desky (`WiFi.softAP`) stránka nic nestahuje z internetu – ta síť internet nemá.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „vlastní WiFi síť desky a česká stránka, která
-ukazuje, kolikrát bylo stisknuto BTN2, a sama se každou sekundu obnovuje“. Nahraje se, ale nedělá,
-co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl vytvořit vlastní WiFi síť desky s českou stránkou, která ukazuje, kolikrát bylo
+stisknuto BTN2, a sama se každou sekundu obnovuje. Nahraje se, ale nedělá, co má. Než rozbalíš
+řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <WiFi.h>
@@ -234,8 +222,8 @@ unsigned long zmenaBtn2 = 0;
    `"text/html"`. Prohlížeč pak může „Počet stisků“ ukázat jako rozsypané znaky. Oprava:
    `server.send(200, "text/html; charset=utf-8", html);` a do `<head>` `<meta charset='utf-8'>`.
 
-AI dává `delay()` na zákmity ze zvyku z jednoduchých příkladů a zapomíná, že vedle běží server.
-Kódování často neřeší, protože anglický text bez háčků se nerozsype nikdy.
+`delay()` na zákmity je zvyk z jednoduchých příkladů – tady ale vedle běží server. A kódování se
+snadno přehlédne, protože anglický text bez háčků se nerozsype nikdy.
 </details>
 
 ## Co dál

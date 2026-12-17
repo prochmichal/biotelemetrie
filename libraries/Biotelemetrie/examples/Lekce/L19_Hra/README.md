@@ -152,31 +152,17 @@ Celá hra je v `L19_Hra.ino`. Zahraj si a zkus pokořit rekord!
 5. ★★★ Ulož rekord natrvalo, aby přežil vypnutí desky. Použij knihovnu `Preferences`
    (`#include <Preferences.h>`, `putInt("rekord", rekord)` a `getInt("rekord", 0)`).
 
-## AI jako pomocník
-Hra je už velký program a AI ti s ním umí pomoct: vysvětlí `struct` nebo `&`, poradí, jak kód
-rozdělit do funkcí, a pomůže hledat chybu, když se hra chová divně. Nech si ale hlavně radit –
-**každý řádek, který nahraješ, musíš umět vysvětlit**. Úkoly zkus nejdřív sám a co AI navrhne,
-ověř hraním. AI se plete sebejistě, i když „jen uklízí“ kód.
-
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč se v herní smyčce posouvá předmět o `rychlost * dt`, a ne o pevný počet bodů za snímek?
-> Co by se stalo, kdyby se hra kreslila jen 12× za sekundu?“
-
-Vysvětlení si ověř pokusem: změň v hotové hře `SNIMEK_MS` z 33 na 80 (asi 12 snímků za sekundu).
-Hra víc cuká – padají ale srdíčka pořád stejně rychle? Změř, za kolik sekund srdíčko proletí
-displejem, před změnou a po ní. Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód k této lekci, zkontroluj:
-- že ve hře není `delay()` – ani na vibraci, pípnutí nebo záblesk LED; efekty vypíná `millis()`,
-- že cykly přes pole jdou `i < MAX_PREDMETU`, ne `<=` – prvek s indexem `MAX_PREDMETU` v poli není,
-- že funkce, které mají změnit předmět v poli, dostávají odkaz (`Predmet &p`), ne kopii,
-- že srážka porovnává správné body: `kosikX` je **levý okraj** košíku, `p.x` **střed** předmětu
+## Na co si dát pozor
+- Ve hře nesmí být `delay()` – ani na vibraci, pípnutí nebo záblesk LED. Efekty vypíná `millis()`.
+- Cykly přes pole jdou `i < MAX_PREDMETU`, ne `<=` – prvek s indexem `MAX_PREDMETU` v poli není.
+- Funkce, která má změnit předmět v poli, musí dostat odkaz (`Predmet &p`), ne kopii.
+- Při srážce porovnávej správné body: `kosikX` je **levý okraj** košíku, `p.x` **střed** předmětu
   a y roste dolů.
 
-**Najdi chybu.** Tuhle funkci `posunPredmety()` napsala AI, když jsi ji požádal, ať hru „trochu
-uklidí“. Zbytek programu je stejný jako v `L19_Hra.ino`. Nahraje se, ale hrát se nedá. Než
-rozbalíš řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tohle je funkce `posunPredmety()` po „úklidu“ kódu – měla dělat totéž co v `L19_Hra.ino` a zbytek
+programu je stejný. Nahraje se, ale hrát se nedá. Než rozbalíš řešení, zkus říct proč – a co bys
+změnil.
 ```cpp
 void posunPredmety(float dt) {
   for (int i = 0; i <= MAX_PREDMETU; i++) {
@@ -202,13 +188,9 @@ Chyby jsou dvě:
    se z té paměti „jen“ čte, ale po opravě první chyby by funkce zapisovala do cizí paměti a hra
    by se chovala náhodně. Správně: `i < MAX_PREDMETU`.
 
-AI chybu dělá, protože v Pythonu nebo JavaScriptu `p = predmety[i]` opravdu pracuje s původním
-objektem – v C++ je to kopie. A „úklid“ od AI vždycky vyzkoušej, i když kód vypadá skoro stejně.
+Chyba je častá u každého, kdo zná Python nebo JavaScript: tam `p = predmety[i]` opravdu pracuje
+s původním objektem – v C++ je to kopie. A každý „úklid“ kódu vyzkoušej, i když vypadá skoro stejně.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (srdíčko mimo košík ubere život), nech si od AI napsat její
-verzi. Co je jinak? Která je čitelnější? A ubere AI život jen za propadlé srdíčko – nebo omylem
-i za vir, kterému ses šikovně vyhnul?
 
 ## Co dál
 ← [Lekce 18 – Živá data v prohlížeči](../L18_Web_graf/README.md)

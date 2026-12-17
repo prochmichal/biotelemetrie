@@ -197,29 +197,18 @@ Celý program je v `L07_Efekty.ino`.
    kontrolka tepu na pulzním oxymetru. Nápověda: `int t = millis() % 1000;` a sviť, když je `t`
    mezi 0 a 100 nebo mezi 200 a 300.
 
-## AI jako pomocník
-AI ti napíše i delší program – ale **rozumět mu musíš ty**, hlavně teď, když se program dělí do
-funkcí. Úkoly nejdřív zkus sám. AI používej na vysvětlení, nápovědu a kontrolu, ne na hotová
-řešení. A nevěř jí naslepo: plete se, a často velmi sebejistě.
+## Na co si dát pozor
+- Ve funkci efektu nesmí být `delay()` – jinak přestane reagovat tlačítko na přepínání efektů.
+- Proměnné, které si efekt pamatuje mezi voláními (čas, pozice), patří **mimo** funkci – uvnitř
+  by se při každém volání vynulovaly.
+- Každý efekt potřebuje vlastní proměnnou pro čas (`casKroku`) – dva efekty se společnou by se
+  navzájem rušily.
+- Bez `pixels.show()` na konci funkce se nové barvy neukážou.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Jak v efektu dýchání funguje výraz `(millis() / 8) % 512`? Jak dlouho trvá jeden nádech a co se stane, když osmičku změním na 16?“
-
-Vysvětlení si ověř pokusem: zapiš si, kolik sekund AI předpověděla. Pak v `efektDychani()` změň
-`8` na `16`, nahraj program a stopkami v mobilu změř pět nádechů. Výsledek vyděl pěti – trefila
-se AI?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše nový efekt, zkontroluj:
-- že ve funkci efektu není `delay()` – jinak přestane reagovat tlačítko na přepínání efektů,
-- že proměnné, které si efekt pamatuje mezi voláními (čas, pozice), jsou deklarované **mimo**
-  funkci – uvnitř by se při každém volání vynulovaly,
-- že nový efekt nesdílí proměnnou pro čas (`casKroku`) s jiným efektem – navzájem by se rušily,
-- že funkce po nastavení barev volá `pixels.show()`.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Všech 5 LED ať plynule mění barvu dokola přes
-celou duhu, jedno kolo za 5 sekund. Barvu nastavuj vlastní funkcí.“ Nahraje se, ale nedělá, co
-má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl plynule měnit barvu všech 5 LED dokola přes celou duhu, jedno kolo
+za 5 sekund, a barvu nastavovat vlastní funkcí. Nahraje se, ale nedělá, co má.
+Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <Adafruit_NeoPixel.h>
@@ -244,15 +233,16 @@ void loop() {
 ```
 <details><summary>Řešení</summary>
 
-LED svítí pořád skoro stejně červeně a žádná duha se neobjeví. AI počítá odstín ve **stupních**
-0–359, jak je zvykem v kreslicích programech. Knihovna NeoPixel ale chce odstín 0–65535 a čísla
-0–359 jsou pro ni jen malinký kousek barevného kruhu hned u červené (asi dva stupně). Stupně
-stačí přepočítat (65536 / 360 ≈ 182):
+LED svítí pořád skoro stejně červeně a žádná duha se neobjeví. Program počítá odstín
+ve **stupních** 0–359, jak je zvykem v kreslicích programech. Knihovna NeoPixel ale chce
+odstín 0–65535 a čísla 0–359 jsou pro ni jen malinký kousek barevného kruhu hned u červené
+(asi dva stupně). Stupně stačí přepočítat (65536 / 360 ≈ 182):
 ```cpp
   pixels.fill(pixels.ColorHSV(odstin * 182));   // stupně -> 0–65535
 ```
-AI tu chybu dělá, protože míchá dohromady různé knihovny – každá měří odstín jinak. Funkce
-i výpočet času jsou přitom napsané dobře: chyba se schovala do jediného rozsahu čísel.
+Každá knihovna měří odstín jinak, proto se tahle chyba snadno přenese z příkladu pro jinou
+knihovnu. Funkce i výpočet času jsou přitom napsané dobře: chyba se schovala do jediného
+rozsahu čísel.
 </details>
 
 ## Co dál

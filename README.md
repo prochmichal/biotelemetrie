@@ -8,7 +8,6 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 | vrátit na desku demo | podržet **BOOT 10 s**, nebo [webová obnova desky](https://prochmichal.github.io/biotelemetrie/) |
 | naučit se programovat desku | [Výuka a lekce: 20 lekcí od LED po vlastní demo](#výuka-a-lekce) |
 | napsat vlastní program | knihovna [Biotelemetrie.zip](https://github.com/prochmichal/biotelemetrie/releases/latest/download/Biotelemetrie.zip) + [oficiální knihovny](#potřebné-knihovny) |
-| programovat s pomocí AI | [popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md) |
 | pochopit zapojení desky | [popis desky, pinů a propojek](docs/README.md) |
 | schéma zapojení vývojové desky | [PDF, všech 7 listů](docs/schema/biotelemetrie-schema.pdf) (GitHub ukáže prvních 5, další po kliknutí na *More Pages*) nebo [po jednotlivých listech](docs/README.md#schéma-zapojení) |
 | podívat se do kódu dema | [`Biotelemetrie_FW/`](Biotelemetrie_FW/) |
@@ -56,7 +55,7 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 
 ### Potřebné knihovny
 
-Na displej, 5 RGB LED a akcelerometr se používají **běžné oficiální knihovny, které zná každá AI**.
+Na displej, 5 RGB LED a akcelerometr se používají **běžné oficiální knihovny**, se kterými se setkáš v tisících příkladů na internetu.
 Nejsou naše – patří jejich autorům a mají vlastní licence. Jednou je nainstaluj přes
 *Sketch → Include Library → Manage Libraries…* (vyhledej podle názvu; u MPU6050 potvrď
 „Install all“, doinstaluje i Adafruit Unified Sensor a Adafruit BusIO):
@@ -81,13 +80,11 @@ Knihovna Biotelemetrie přidává jen to, co je pro desku zvláštní: názvy pi
 heslo ke školní WiFi, převod os MPU6050 (`osyDesky`, `naklonX`, `naklonY`) a tep z PPG (`ppg.tep()`).
 Příklady: *File → Examples → Biotelemetrie* (Displej, Ledky, Naklon, Tep, VseNaDesce, SkolniWifi).
 
-### Programování s AI
+### AI jako pomocník
 
-Cílem je, abys kódu **rozuměl a uměl ho psát sám** – AI je pomocník, ne autor. Pomůže vysvětlit
-princip, dát nápovědu, najít chybu nebo zkontrolovat tvůj program. Aby znala tuhle desku, vlož do ní
-nejdřív **[popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md)** (piny, displej, LED,
-otočený akcelerometr, školní WiFi). Všechno, co AI napíše, ale **kriticky prověř**: přečti každý
-řádek, zkus říct, co dělá, a ověř to na desce – AI se plete, a často velmi sebejistě.
+Kdo si při programování pomáhá AI (ChatGPT a podobně), ať do ní nejdřív vloží
+[popis desky pro AI](libraries/Biotelemetrie/extras/PRO_AI.md) – AI pak zná piny, displej i otočený
+akcelerometr. Co napíše, je ale potřeba přečíst, pochopit a ověřit na desce.
 
 ### Školní WiFi: stačí napsat `heslo`
 
@@ -111,7 +108,7 @@ Ve vlastním programu proto nepojmenovávej proměnné `heslo` ani `sit`.
 
 Kurz o **20 lekcích** vede od rozsvícení první LED přes displej, akcelerometr, tep a EKG až k WiFi,
 hře a vlastnímu demu s menu. Každá lekce začíná motivačním zadáním, vysvětlí, jak věc funguje,
-a program staví **po krocích**; na konci jsou úkoly ★ až ★★★. Hotové programy jsou v Arduino IDE
+a program staví **po krocích**; na konci jsou úkoly ★ až ★★★, typické záludnosti a cvičení *Najdi chybu*. Hotové programy jsou v Arduino IDE
 v *Soubor → Příklady → Biotelemetrie → Lekce* – nejdřív si ale zkus program napsat sám.
 
 Postupuj popořadě, každá lekce stojí na těch předchozích. Přehled kurzu s návodem, jak s ním

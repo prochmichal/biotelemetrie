@@ -22,7 +22,8 @@ U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, U8X8_PIN_NONE);
 ```
 Dlouhý název říká: řadič SH1106, 128 × 64 bodů, `F` = celý obraz se drží v paměti, `HW_I2C` =
 hardwarová sběrnice I²C. `U8G2_R0` znamená „neotáčet“ a `U8X8_PIN_NONE` „bez resetovacího pinu“.
-Pozor: AI často navrhne podobný řadič SSD1306 – s ním by byl obraz posunutý nebo rozsypaný.
+Pozor: v mnoha příkladech na internetu je podobný řadič SSD1306 – s ním by byl obraz posunutý
+nebo rozsypaný.
 
 **Nejdřív kreslíš do paměti, pak posíláš.** `clearBuffer()` vymaže obraz v paměti procesoru,
 potom do něj kreslíš (text, čísla…) a teprve `sendBuffer()` pošle celý obraz na displej. Odeslání
@@ -209,30 +210,17 @@ Celý program je v `L10_Displej_text.ino`.
 4. ★★★ Kalkulačka tepu: po zastavení stopek zadávej tlačítkem `BTN2` počet napočítaných úderů
    (každý stisk +1) a na displeji ukaž tep za minutu: `údery × 60 / sekundy`.
 
-## AI jako pomocník
-AI ti napíše i program pro displej – ale **rozumět mu musíš ty**. Úkoly nejdřív zkus sám a AI
-používej na vysvětlení, nápovědu a kontrolu, ne na hotová řešení. Nevěř jí naslepo: u displejů
-se plete obzvlášť často, a přitom velmi sebejistě.
+## Na co si dát pozor
+- Na desce je řadič **SH1106** (`U8G2_SH1106_128X64_NONAME_F_HW_I2C`) – s SSD1306 nebo knihovnou
+  Adafruit_SSD1306 bude obraz posunutý nebo rozsypaný.
+- Text s háčky a čárkami potřebuje písmo s koncovkou `_te` a v `setup()` volání `enableUTF8Print()`.
+- Každý snímek začíná `clearBuffer()` a končí `sendBuffer()`.
+- Y v `setCursor()` je účaří – s `setCursor(0, 0)` je text celý nad horním okrajem.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč knihovna U8g2 kreslí nejdřív do paměti a na displej pošle celý obraz až příkazem `sendBuffer()`? Jak dlouho takové odeslání trvá?“
-
-Vysvětlení si ověř měřením: v programu z kroku 3 si těsně před `u8g2.sendBuffer()` ulož
-`unsigned long t = millis();` a hned za ním vypiš `Serial.println(millis() - t);` (do `setup()`
-přidej `Serial.begin(115200);`). Kolik milisekund odeslání trvá a kolikrát za sekundu se tedy dá
-displej obnovit? Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód pro displej, zkontroluj:
-- že používá řadič **SH1106** (`U8G2_SH1106_128X64_NONAME_F_HW_I2C`) – s SSD1306 nebo knihovnou
-  Adafruit_SSD1306 bude obraz posunutý nebo rozsypaný,
-- že text s háčky a čárkami píše písmem s koncovkou `_te` a v `setup()` volá `enableUTF8Print()`,
-- že každý snímek začíná `clearBuffer()` a končí `sendBuffer()`,
-- že y v `setCursor()` bere jako účaří – s `setCursor(0, 0)` je text celý nad okrajem.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Nahoře ať je nápis ‚Čas od zapnutí:‘ a pod ním
-velkými číslicemi celé sekundy“. Nahraje se, ale nedělá, co má – chyby jsou v něm dvě. Než
-rozbalíš řešení, zkus je najít a říct, co bys změnil.
+## Najdi chybu
+Tenhle program měl nahoře ukázat nápis „Čas od zapnutí:“ a pod ním velkými číslicemi celé
+sekundy. Nahraje se, ale nedělá, co má – chyby jsou v něm dvě. Než rozbalíš řešení, zkus je najít
+a říct, co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <U8g2lib.h>
@@ -257,8 +245,8 @@ void loop() {
 <details><summary>Řešení</summary>
 
 **V nápisu chybí písmena s háčky a čárkami.** Písmo `u8g2_font_6x12_tr` česká písmena nemá –
-koncovka `_tr` znamená jen základní anglické znaky. Správně je `u8g2_font_6x12_te`. AI sahá
-po `_tr`, protože je v anglických příkladech nejčastější.
+koncovka `_tr` znamená jen základní anglické znaky. Správně je `u8g2_font_6x12_te`. Písmo `_tr`
+je v anglických příkladech nejčastější, proto se do programu snadno připlete.
 
 **Číslice se kreslí přes sebe.** V `loop()` chybí `u8g2.clearBuffer();`. Obraz v paměti se nikdy
 nevymaže a každé nové číslo se nakreslí přes to staré – po pár sekundách je z něj nečitelná
@@ -268,13 +256,9 @@ void loop() {
   u8g2.clearBuffer();                       // každý snímek kresli od začátku
   u8g2.setFont(u8g2_font_6x12_te);          // _te = písmo s češtinou
 ```
-AI na `clearBuffer()` ráda zapomene: v programu, který kreslí jen jednou v `setup()`, by to
+Na `clearBuffer()` se snadno zapomene: v programu, který kreslí jen jednou v `setup()`, by to
 nevadilo, v `loop()` ano.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (čas ve tvaru minuty:sekundy), nech si od AI napsat její
-verzi a porovnej je. Čím se liší? Která se ti čte líp? Ukáže ta od AI správně `1:05.3`, nebo
-třeba `1:5.3`?
 
 ## Co dál
 ← [Lekce 09 – Dotykové tlačítko](../L09_Dotyk/README.md)

@@ -153,29 +153,17 @@ ji blokuje, to už znáš z lekce 02. Celý program je v `L05_Bzucak.ino`.
    S prstem na senzoru uslyšíš svůj tep.
 5. ★★★ Napiš vlastní melodii. Frekvence dalších not najdeš snadno: o oktávu výš je vždy dvojnásobek.
 
-## AI jako pomocník
-AI ti program napíše raz dva – ale **vědět, co v něm je, musíš ty**. Úkoly si nejdřív zkus sám.
-AI využij na vysvětlení, nápovědu a kontrolu, ne jako automat na hotová řešení. Naslepo jí
-nevěř: mýlí se, a často dost sebevědomě.
+## Na co si dát pozor
+- `tone(PiezoBuzz, f, ms)` volej jen při události (stisk, začátek noty), ne v každém průchodu
+  `loop()` – na ESP32 se tóny řadí do fronty.
+- Mezi notami musí být mezera: tón má být kratší než `delay()` za ním, jinak stejné noty splynou.
+- Cyklus `for` nesmí přelézt konec pole – indexy začínají nulou a počet prvků spočítá
+  `sizeof(pole) / sizeof(pole[0])`.
+- Jestli melodie sedí, poznáš nejlíp sluchem – zazpívej si ji a porovnej s bzučákem.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč piezo bzučák hraje některé frekvence mnohem hlasitěji než jiné? Co je rezonance a při jaké frekvenci bude asi nejhlasitější?“
-
-Vysvětlení si ověř pokusem: cyklem `for` zahraj tóny od 500 do 5000 Hz po 500 Hz (každý 300 ms,
-za ním `delay(400)`) a frekvenci každého tónu vypiš do Sériového monitoru. Který tón je
-nejhlasitější? Trefila se AI? Jaký přesně bzučák na desce je, AI neví – číslo jen odhaduje.
-
-**Kontroluj, co AI napíše.** Když ti AI napíše program se zvuky, zkontroluj:
-- že `tone(PiezoBuzz, f, ms)` volá jen při události (stisk, začátek noty), ne v každém průchodu
-  `loop()` – na ESP32 se tóny řadí do fronty,
-- že mezi notami je mezera: tón je kratší než `delay()` za ním, jinak stejné noty splynou,
-- že cyklus `for` nepřeleze konec pole – indexy začínají nulou a počet prvků spočítá
-  `sizeof(pole) / sizeof(pole[0])`,
-- že noty sedí – zazpívej si melodii a porovnej (AI se v notách často plete).
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Dokud držím BTN1, ať zní tón 1000 Hz“. Nahraje
-se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč – a co bys změnil.
+## Najdi chybu
+Tenhle program měl hrát tón 1000 Hz, dokud držíš BTN1. Nahraje se, ale nedělá, co má.
+Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -204,8 +192,7 @@ tlačítka s `minule1` a `zmena1` (lekce 03) patří:
       noTone(PiezoBuzz);         // puštění: ticho
     }
 ```
-AI tu chybu dělá, protože zná hlavně Arduino Uno: tam nové `tone()` předchozí tón přeruší
-a program by fungoval.
+Na Arduinu Uno by takový program fungoval: tam nové `tone()` předchozí tón přeruší.
 </details>
 
 ## Co dál

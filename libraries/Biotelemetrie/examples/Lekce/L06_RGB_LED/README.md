@@ -176,28 +176,17 @@ Ze `setup()` smaž `setBrightness` a v bloku `if (prekreslit)` nastav jas **pře
    rozsviť 0 až 5 LED. S prstem na senzoru bude ukazatel poskakovat s tepem.
 5. ★★★ Při každé změně barvy ať deska pípne (lekce 05) – každá barva jiným tónem.
 
-## AI jako pomocník
-AI ti pomůže rychle, ale **porozumět programu musíš sám**. Úkoly nejdřív zkus bez ní. Pak ji
-klidně požádej o vysvětlení, nápovědu nebo kontrolu – jen ne o hotové řešení. A nevěř jí
-naslepo: dělá chyby a tváří se přitom, že je všechno v pořádku.
+## Na co si dát pozor
+- Kurz používá knihovnu **Adafruit NeoPixel**. Příklady s knihovnou FastLED mají úplně jiné
+  příkazy.
+- LED na desce chtějí pořadí barev `NEO_GRB`.
+- Jas (`setBrightness`) nedávej nad 60.
+- Nastavené barvy se rozsvítí, až když zavoláš `pixels.show()`.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč v knihovně Adafruit NeoPixel příkaz `setPixelColor()` LED ještě nerozsvítí a je potřeba zavolat `pixels.show()`? Jak se barvy dostanou do pěti LED po jediném drátu?“
-
-Vysvětlení si ověř pokusem: v programu z kroku 2 vlož za každý `setPixelColor()` řádek
-`delay(1000);` a `pixels.show()` nech jen jeden na konci. Rozsvítí se LED postupně, nebo všechny
-naráz? Pak přidej `pixels.show();` za každý `setPixelColor()`. Sedí to s tím, co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše kód pro RGB LED, zkontroluj:
-- že používá knihovnu **Adafruit NeoPixel** – AI ráda sáhne po FastLED, která má úplně jiné příkazy,
-- že pořadí barev je `NEO_GRB`,
-- že jas (`setBrightness`) není nad 60,
-- že po nastavení barev volá `pixels.show()`.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Semafor: dvě LED vlevo zeleně, prostřední
-oranžově, dvě vpravo červeně“. Nahraje se, ale nedělá, co má. Než rozbalíš řešení, zkus říct proč
-– a co bys změnil.
+## Najdi chybu
+Tenhle program měl ukázat semafor: dvě LED vlevo zeleně, prostřední oranžově, dvě vpravo
+červeně. Nahraje se, ale nedělá, co má.
+Než rozbalíš řešení, zkus říct proč – a co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 #include <Adafruit_NeoPixel.h>
@@ -227,12 +216,9 @@ Správně je:
 ```cpp
 Adafruit_NeoPixel pixels(5, WS2812, NEO_GRB + NEO_KHZ800);
 ```
-AI zvolí `NEO_RGB`, protože u „RGB LED“ to zní logicky a některé LED pásky to tak opravdu mají.
-U přístroje by to byla nebezpečná chyba: stav „v pořádku“ by svítil jako alarm.
+Splést se tu je snadné: `NEO_RGB` u „RGB LED“ zní logicky a některé LED pásky to tak opravdu
+mají. U přístroje by to byla nebezpečná chyba: stav „v pořádku“ by svítil jako alarm.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 2 (přechod z červené do modré), nech si od AI napsat její verzi
-a porovnej je. Čím se liší? Která se ti čte líp? Dělá ta od AI opravdu totéž?
 
 ## Co dál
 ← [Lekce 05 – Zvuky](../L05_Bzucak/README.md)

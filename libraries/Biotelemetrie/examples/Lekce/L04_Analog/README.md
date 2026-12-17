@@ -130,29 +130,17 @@ Výpis doplň o `Serial.print(" V, úroveň ");`, `Serial.print(procenta);` a `S
 5. ★★★ Rozkmit pulzu: pamatuj si nejvyšší a nejnižší naměřené napětí a vypisuj i jejich rozdíl.
    Stisk `BTN1` ať je vynuluje (aby šlo měřit znovu).
 
-## AI jako pomocník
-AI ti s programem ochotně pomůže – ale **chápat ho musíš ty**. Úkoly nejdřív zkus sám a AI
-používej, když potřebuješ něco vysvětlit, napovědět nebo zkontrolovat. Bez ověření jí nevěř:
-i nesmysl řekne naprosto sebejistě.
+## Na co si dát pozor
+- Napětí čti `analogReadMilliVolts()`. Přepočet `analogRead() * 3.3 / 4095` na ESP32 nesedí,
+  převodník není přesně lineární.
+- Při dělení musí být aspoň jedno číslo desetinné (`1000.0`), jinak se desetiny ztratí.
+- Rychlost v `Serial.begin()` musí sedět s rychlostí nastavenou v Sériovém monitoru (v kurzu 115200).
+- Měř v pravidelných intervalech pomocí `millis()`, ne dlouhým `delay()`.
 
-**Nech si vysvětlit – a pak to ověř na desce.** Vlož do AI [popis desky pro AI](../../../extras/PRO_AI.md)
-a zeptej se na princip, ne na hotový program:
-> „Proč se signál PPG na desce Biotelemetrie bez prstu ustálí kolem 1650 mV, a když na senzor posvítím baterkou, vyskočí a za chvíli se vrátí zpátky? Co znamená, že zesilovač propouští jen změny?“
-
-Vysvětlení si ověř pokusem: spusť program z kroku 2, posviť na senzor baterkou mobilu a **nech ji
-svítit**. Vrátí se čísla ke 1650 mV, i když světlo pořád svítí? Za jak dlouho? Sedí to s tím,
-co AI tvrdila?
-
-**Kontroluj, co AI napíše.** Když ti AI napíše program na měření, zkontroluj:
-- že napětí čte `analogReadMilliVolts()` – přepočet `analogRead() * 3.3 / 4095` na ESP32 nesedí,
-  převodník není přesně lineární,
-- že při dělení je aspoň jedno číslo desetinné (`1000.0`), jinak se desetiny ztratí,
-- že `Serial.begin()` má stejnou rychlost, jakou máš nastavenou v Sériovém monitoru (v kurzu 115200),
-- že měří časovačem `millis()`, ne dlouhým `delay()`.
-
-**Najdi chybu.** Tenhle kód napsala AI na zadání „Desetkrát za sekundu vypisuj napětí PPG ve
-voltech se dvěma desetinnými místy“. Sériový monitor máš nastavený na 115200. Program se nahraje,
-ale nedělá, co má – chyby jsou v něm dvě. Než rozbalíš řešení, zkus je najít a říct, co bys změnil.
+## Najdi chybu
+Tenhle program měl desetkrát za sekundu vypisovat napětí PPG ve voltech se dvěma desetinnými
+místy. Sériový monitor máš nastavený na 115200. Program se nahraje, ale nedělá, co má – chyby
+jsou v něm dvě. Než rozbalíš řešení, zkus je najít a říct, co bys změnil.
 ```cpp
 #include <Biotelemetrie.h>
 
@@ -179,19 +167,17 @@ void loop() {
 <details><summary>Řešení</summary>
 
 **V Sériovém monitoru jsou nesmysly.** `Serial.begin(9600)` posílá jinou rychlostí, než jakou
-monitor čte (115200). Rychlosti musí sedět, proto změň řádek na `Serial.begin(115200);`. AI píše
-9600, protože tak začíná většina starých návodů pro Arduino.
+monitor čte (115200). Rychlosti musí sedět, proto změň řádek na `Serial.begin(115200);`. Rychlost
+9600 najdeš ve většině starých návodů pro Arduino.
 
 **Vychází jen 0.00, 1.00, 2.00 nebo 3.00 V.** `mv / 1000` je dělení dvou celých čísel, takže
 i výsledek je celé číslo – desetiny se useknou dřív, než se číslo uloží do `float`. Správně je:
 ```cpp
     float volty = mv / 1000.0;       // aspoň jedno číslo desetinné -> desetinný výsledek
 ```
-AI tuhle chybu dělá, protože v jiných jazycích (třeba v Pythonu) `/` vrací desetinné číslo vždycky.
+Na tuhle chybu snadno narazíš, pokud znáš jiné jazyky: třeba v Pythonu `/` vrací desetinné číslo
+vždycky.
 </details>
-
-**Porovnej.** Až sám vyřešíš úkol 3 (`STROP!`), nech si od AI napsat její verzi a porovnej je.
-Čím se liší? Která se ti čte líp? Hlídá ta od AI opravdu stejnou mez?
 
 ## Co dál
 ← [Lekce 03 – Tlačítka](../L03_Tlacitka/README.md)
