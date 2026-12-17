@@ -22,22 +22,35 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
    ```
 
    Díky němu jde deska kdykoli vrátit do dema podržením BOOT 10 s, ať nahraješ cokoli.
-   Knihovna navíc pojmenovává piny desky:
+   Piny se v programu jmenují **přesně tak, jak jsou popsané na desce**. Mezera se píše
+   jako podtržítko (`PPG IR` → `PPG_IR`). Funguje i číslo z desky: `D13` = `13` = `PiezoBuzz`.
 
-| Pin | Název | Funkce |
+   ```cpp
+   digitalWrite(Vibrator, HIGH);   // zapne vibrace
+   tone(PiezoBuzz, 440, 200);      // pípne
+   int tep = analogRead(PPG);      // změří signál PPG
+   ```
+
+| Na desce | V programu | Funkce |
 |---|---|---|
-| IO16 / IO17 | `PIN_BTN1` / `PIN_BTN2` | horní / dolní tlačítko (stisk = LOW) |
-| IO0 | `PIN_BOOT` | tlačítko BOOT na DevKitu |
-| IO4 | `PIN_TOUCH` | dotyková plôška kolem PPG senzoru |
-| IO2 | `PIN_VIBRO` | vibrační motorek |
-| IO13 | `PIN_BUZZER` | piezo |
-| IO27 | `PIN_LED` | 5× RGB LED WS2812B |
-| IO15 / IO14 | `PIN_PPG_R` / `PIN_PPG_IR` | červená / infračervená LED PPG |
-| IO39 | `PIN_PPG` | signál PPG |
-| IO36 | `PIN_BIO` | signál EKG/EMG |
-| IO35 | `PIN_BIO_INT` | výstup komparátoru |
-| IO25 / IO26 | `PIN_DAC_THR` / `PIN_DAC_GEN` | DAC: práh komparátoru / generátor |
-| IO21 / IO22 | `PIN_SDA` / `PIN_SCL` | I²C (OLED SH1106 0x3C, MPU6050 0x68) |
+| D16 BTN1 / D17 BTN2 | `BTN1` / `BTN2` | horní / dolní tlačítko (stisk = LOW) |
+| D4 FinTouch | `FinTouch` | dotyková plôška kolem PPG senzoru (`touchRead`) |
+| D2 Vibrator | `Vibrator` | vibrační motorek |
+| D13 PiezoBuzz | `PiezoBuzz` | piezo (`tone`) |
+| D27 WS2812 | `WS2812` | 5× RGB LED WS2812B |
+| D15 PPG R / D14 PPG IR | `PPG_R` / `PPG_IR` | červená / infračervená LED PPG |
+| D39 PPG | `PPG` | signál PPG (`analogRead`) |
+| D36 BioAmp | `BioAmp` | signál EKG/EMG (`analogRead`) |
+| D35 BioINT | `BioINT` | výstup komparátoru (LOW = signál nad prahem) |
+| D25 BioTHRS | `BioTHRS` | práh komparátoru (`dacWrite`) |
+| D21 SDA / D22 SCL | `SDA` / `SCL` | I²C (OLED SH1106 0x3C, MPU6050 0x68) |
+| D5 CS, D18 CLK, D19 MISO, D23 MOSI | `CS`, `CLK`, `MISO`, `MOSI` | SPI na konektoru |
+| D26 DAC2 | `DAC2` | DAC na konektoru |
+| D12 touch5, D33 touch8, D32 touch9 | `touch5`, `touch8`, `touch9` | dotykové vstupy na konektoru |
+| AI/D34, DI/D33 | `AI`, `DI` | lišta Analog (D34 jen vstup) |
+| BOOT (na DevKitu) | `BOOT` | tlačítko BOOT |
+
+   Starší názvy `PIN_BTN1`, `PIN_BUZZER`, `PIN_PPG`… fungují dál.
 
 ## Návrat do dema: BOOT 10 sekund
 

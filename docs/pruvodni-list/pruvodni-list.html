@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Biotelemetrie – průvodní list</title>
+<style>
+  @page { size: 148mm 210mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .list {
+    width: 148mm; height: 210mm; padding: 7mm 8mm 6mm; overflow: hidden;
+    display: flex; flex-direction: column;
+    font: 7.4pt/1.32 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1f22;
+  }
+  :root { --akc: #0e5a6b; --tint: #e7f1f3; --lin: #c9d6da; --sed: #5b666b; }
+  code, .n { font-family: Menlo, "DejaVu Sans Mono", Consolas, monospace; font-size: 0.94em; }
+  .n { font-weight: 700; color: var(--akc); white-space: nowrap; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 4mm;
+           border-bottom: 0.6mm solid var(--akc); padding-bottom: 2.2mm; }
+  h1 { margin: 0; font-size: 19pt; line-height: 1; letter-spacing: -0.2pt; color: var(--akc); }
+  .podtitul { margin: 1mm 0 0; font-size: 8.6pt; font-weight: 600; }
+  .uvod { margin: 1.6mm 0 0; color: var(--sed); max-width: 92mm; }
+  .qr { text-align: center; font-size: 6.2pt; line-height: 1.25; color: var(--sed); width: 24mm; flex: none; }
+  .qr svg { width: 17mm; height: 17mm; display: block; margin: 0 auto 0.8mm; }
+  .qr b { color: #1b1f22; font-size: 6.6pt; }
+
+  h2 { font-size: 8.8pt; margin: 2.6mm 0 1.1mm; color: var(--akc); display: flex; align-items: center; gap: 1.6mm; }
+  h2 .c { display: inline-block; width: 4.2mm; height: 4.2mm; border-radius: 50%; background: var(--akc); color: #fff;
+          font-size: 7pt; line-height: 4.2mm; text-align: center; flex: none; }
+  ol { margin: 0; padding-left: 4.2mm; }
+  li { margin: 0 0 0.5mm; }
+  p { margin: 0 0 0.8mm; }
+
+  .github { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm; margin-top: 2.4mm; }
+  .github div { border: 0.25mm solid var(--lin); border-radius: 1.2mm; padding: 1.2mm 1.6mm; font-size: 6.7pt; line-height: 1.25; }
+  .github b { display: block; font-size: 7.3pt; color: var(--akc); }
+
+  .klic { background: var(--tint); border-left: 1mm solid var(--akc); border-radius: 0 1.2mm 1.2mm 0; padding: 1.8mm 2.4mm 1.8mm; }
+  .klic .hlavni { font-size: 8.2pt; font-weight: 700; margin-bottom: 0.6mm; }
+  .sloupce { display: grid; grid-template-columns: 1fr auto; gap: 3mm; align-items: start; margin-bottom: 1.6mm; }
+  pre { margin: 0; background: #fff; border: 0.25mm solid var(--lin); border-radius: 1mm; padding: 1.4mm 1.8mm;
+        font: 6.5pt/1.42 Menlo, Consolas, monospace; white-space: pre; }
+  pre .k { color: #7a8a90; }
+  table { border-collapse: collapse; width: 100%; font-size: 6.75pt; line-height: 1.22; }
+  td { padding: 0.32mm 0 0.32mm 0; vertical-align: top; border-bottom: 0.2mm solid #d7e3e6; }
+  td:first-child { padding-right: 1.6mm; }
+  tr:last-child td { border-bottom: none; }
+  .dva { display: grid; grid-template-columns: 1fr 1.12fr; gap: 3.5mm; }
+  td.n { width: 1%; }
+
+  .obnova { display: grid; grid-template-columns: 1fr 24mm; gap: 3mm; align-items: start; }
+  .pozn { font-size: 6.8pt; color: #30393d; margin-top: 0.8mm; }
+  .pozor { border: 0.25mm solid var(--akc); border-radius: 1.2mm; padding: 1.1mm 1.8mm; margin-top: 1.2mm; font-size: 6.8pt; }
+
+  .ovladani { display: grid; grid-template-columns: repeat(4, auto); gap: 0 3mm; font-size: 7pt; }
+  footer { margin-top: auto; border-top: 0.25mm solid var(--lin); padding-top: 1.4mm; font-size: 6.3pt; color: var(--sed); line-height: 1.3; }
+  footer b { color: #1b1f22; }
+</style>
+</head>
+<body>
+<div class="list">
+
+<header>
+  <div>
+    <h1>Biotelemetrie</h1>
+    <p class="podtitul">výuková deska pro ESP32 DevKit V1 (30 pinů)</p>
+    <p class="uvod">PPG (tep, orientační SpO2), EKG/EMG se třemi elektrodami, komparátor s nastavitelným prahem,
+      2 tlačítka, dotyková plôška, vibrace, piezo, 5 RGB LED, displej OLED a konektor pro MPU6050.</p>
+  </div>
+  <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="segno"><path class="qrline" stroke="#111" d="M0 0.5h7m1 0h8m1 0h2m3 0h1m3 0h7m-33 1h1m5 0h1m1 0h2m1 0h2m1 0h2m2 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m1 0h1m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h2m2 0h2m3 0h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m2 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h3m3 0h1m1 0h1m2 0h2m4 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h3m1 0h2m1 0h1m3 0h1m-20 1h1m4 0h3m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m4 0h1m5 0h2m-32 1h2m4 0h1m1 0h1m2 0h2m3 0h3m2 0h2m4 0h3m-26 1h2m2 0h1m2 0h2m1 0h3m3 0h2m1 0h3m1 0h1m1 0h2m-31 1h1m3 0h1m3 0h1m1 0h1m1 0h3m1 0h2m3 0h1m1 0h8m-28 1h5m1 0h2m3 0h1m1 0h1m1 0h2m3 0h1m1 0h2m-28 1h1m1 0h4m3 0h2m3 0h3m1 0h4m1 0h1m2 0h1m4 0h2m-32 1h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h4m1 0h3m-31 1h2m1 0h1m2 0h1m1 0h2m6 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m-33 1h1m1 0h1m3 0h2m1 0h1m1 0h2m3 0h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h1m-33 1h1m8 0h1m2 0h1m5 0h4m1 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h1m2 0h2m2 0h1m2 0h1m4 0h1m1 0h1m1 0h1m1 0h5m1 0h2m1 0h1m-32 1h1m2 0h1m8 0h4m2 0h2m1 0h1m3 0h1m1 0h3m-31 1h1m1 0h1m3 0h3m1 0h2m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m2 0h1m-33 1h1m1 0h4m1 0h2m1 0h2m1 0h1m1 0h1m2 0h2m2 0h2m3 0h2m1 0h1m-31 1h1m1 0h1m3 0h2m1 0h2m3 0h1m10 0h1m3 0h1m1 0h1m-32 1h1m1 0h1m2 0h1m2 0h1m1 0h1m4 0h5m2 0h2m1 0h2m2 0h2m-31 1h4m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m3 0h6m-22 1h2m1 0h2m1 0h1m1 0h4m3 0h2m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h4m3 0h1m2 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m5 0h2m1 0h3m5 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m2 0h3m2 0h7m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m5 0h1m1 0h1m1 0h2m1 0h7m1 0h2m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h8m2 0h1m1 0h1m1 0h6m-33 1h1m5 0h1m1 0h1m1 0h3m2 0h1m4 0h1m1 0h1m3 0h5m-31 1h7m4 0h1m2 0h1m1 0h3m3 0h4m1 0h1m3 0h1"/></svg><b>Všechno k desce</b><br>github.com/prochmichal/<br>biotelemetrie</div>
+</header>
+
+<div class="github">
+  <div><b>Knihovna</b>Biotelemetrie.zip pro vlastní programy</div>
+  <div><b>Demo</b>zdrojový kód demonstračního programu</div>
+  <div><b>Dokumentace</b>schéma, piny, propojky</div>
+  <div><b>Webová obnova</b>nahraje demo z prohlížeče</div>
+</div>
+
+<h2><span class="c">1</span>Vlastní program v Arduino IDE</h2>
+<ol>
+  <li>Stáhni <b>Biotelemetrie.zip</b> (GitHub → Releases) a přidej ji: <i>Sketch → Include Library → Add .ZIP Library…</i></li>
+  <li>Vyber desku <b>ESP32 Dev Module</b> (jádro ESP32 3.x).</li>
+  <li>Program začni řádkem <code>#include &lt;Biotelemetrie.h&gt;</code>. Šablona: <i>File → Examples → Biotelemetrie → Start</i>.</li>
+</ol>
+
+<h2><span class="c">2</span>Piny se jmenují tak, jak je to napsané na desce</h2>
+<div class="klic">
+  <div class="sloupce">
+    <div>
+      <p class="hlavni">Co vidíš na desce, to napiš do programu.</p>
+      <p>Knihovna pojmenovává piny přesně podle popisků na desce. Mezeru nahraď podtržítkem
+         (<span class="n">PPG IR</span> → <span class="n">PPG_IR</span>).</p>
+      <p>Funguje i číslo pinu z desky: <span class="n">D13</span> = <span class="n">13</span> = <span class="n">PiezoBuzz</span>.</p>
+    </div>
+<pre>pinMode(Vibrator, OUTPUT);
+digitalWrite(Vibrator, HIGH);
+tone(PiezoBuzz, 440, 200);
+if (digitalRead(BTN1) == LOW) {
+  <span class="k">// tlačítko je stisknuté</span>
+}
+int signal = analogRead(PPG);</pre>
+  </div>
+  <div class="dva">
+    <table>
+      <tr><td class="n">BTN1 BTN2</td><td>tlačítka, stisk = LOW</td></tr>
+      <tr><td class="n">FinTouch</td><td>dotyková plôška u senzoru</td></tr>
+      <tr><td class="n">Vibrator</td><td>vibrační motorek</td></tr>
+      <tr><td class="n">PiezoBuzz</td><td>piezo, <code>tone()</code></td></tr>
+      <tr><td class="n">WS2812</td><td>5 RGB LED</td></tr>
+      <tr><td class="n">PPG_R PPG_IR</td><td>červená a IR LED senzoru</td></tr>
+      <tr><td class="n">PPG</td><td>signál PPG, <code>analogRead()</code></td></tr>
+      <tr><td class="n">BioAmp</td><td>signál EKG/EMG</td></tr>
+    </table>
+    <table>
+      <tr><td class="n">BioINT</td><td>komparátor, LOW = nad prahem</td></tr>
+      <tr><td class="n">BioTHRS</td><td>práh komparátoru, <code>dacWrite()</code></td></tr>
+      <tr><td class="n">SDA SCL</td><td>I²C: OLED, MPU6050</td></tr>
+      <tr><td class="n">CS CLK MISO MOSI</td><td>SPI na konektoru</td></tr>
+      <tr><td class="n">DAC2</td><td>analogový výstup</td></tr>
+      <tr><td class="n">touch5 touch8 touch9</td><td>dotykové vstupy</td></tr>
+      <tr><td class="n">AI DI</td><td>lišta Analog</td></tr>
+      <tr><td class="n">BOOT</td><td>tlačítko na DevKitu</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2><span class="c">3</span>Návrat do dema: podrž BOOT 10 sekund</h2>
+<div class="obnova">
+  <div>
+    <ol>
+      <li>Drž tlačítko <b>BOOT</b> na DevKitu, dokud deska nezavibruje (10 s). Pak ho pusť.</li>
+      <li>Deska přejde do <b>obnovy</b> a 5 s odpočítává: <b>BTN1</b> = nastavit WiFi, <b>BTN2</b> = zpět k tvému programu.</li>
+      <li>Připojí se ke známé WiFi, stáhne z GitHubu nejnovější demo (asi 20 s) a spustí ho.</li>
+    </ol>
+    <p class="pozn"><b>Deska nezná žádnou WiFi?</b> Vytvoří síť <code>Biotelemetrie-XXXX</code>. Připoj se k ní mobilem,
+      otevři <code>192.168.4.1</code>, vyber síť a zadej heslo. Deska si ji zapamatuje.</p>
+    <div class="pozor">BOOT 10 s funguje v každém programu s <code>#include &lt;Biotelemetrie.h&gt;</code>.
+      Když ho program nemá (nebo nic jiného nepomůže), použij <b>webovou obnovu</b> v Chrome nebo Edge s deskou na USB.</div>
+  </div>
+  <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="segno"><path class="qrline" stroke="#111" d="M0 0.5h7m1 0h1m4 0h2m1 0h1m1 0h4m1 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m2 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h4m1 0h5m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h2m1 0h1m1 0h1m3 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h5m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m1 0h2m1 0h2m3 0h4m-22 1h7m2 0h2m3 0h3m1 0h1m2 0h3m2 0h2m3 0h1m-32 1h1m1 0h2m2 0h1m1 0h6m2 0h1m1 0h2m2 0h1m2 0h2m1 0h2m1 0h1m-29 1h3m2 0h2m4 0h1m1 0h1m3 0h2m5 0h1m1 0h2m-27 1h1m2 0h1m5 0h2m1 0h8m1 0h1m1 0h4m-27 1h2m1 0h4m1 0h1m1 0h1m3 0h1m2 0h1m1 0h2m1 0h3m1 0h1m-32 1h2m1 0h3m1 0h3m1 0h1m1 0h1m3 0h3m3 0h1m2 0h1m3 0h3m-33 1h4m1 0h3m1 0h1m1 0h3m3 0h2m1 0h2m3 0h2m1 0h1m2 0h1m-31 1h2m1 0h1m4 0h4m1 0h1m2 0h1m2 0h3m2 0h2m1 0h1m1 0h1m-31 1h1m1 0h1m2 0h2m2 0h2m4 0h1m1 0h2m3 0h1m1 0h2m1 0h2m3 0h1m-33 1h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h3m1 0h4m-32 1h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1m1 0h3m2 0h2m3 0h3m1 0h2m-32 1h1m1 0h2m3 0h1m4 0h1m2 0h3m2 0h4m1 0h1m1 0h4m-31 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h4m2 0h4m1 0h3m2 0h1m-33 1h1m2 0h1m1 0h1m1 0h4m4 0h2m2 0h5m2 0h2m1 0h1m2 0h1m-33 1h1m1 0h3m1 0h5m1 0h1m1 0h1m2 0h2m1 0h1m3 0h1m3 0h1m2 0h1m-32 1h1m1 0h4m4 0h3m2 0h2m1 0h1m2 0h2m5 0h3m-31 1h1m1 0h1m2 0h2m1 0h1m3 0h4m3 0h1m2 0h1m1 0h5m2 0h2m-25 1h6m2 0h2m1 0h3m2 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m2 0h1m4 0h5m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m2 0h1m3 0h1m1 0h2m2 0h1m1 0h2m3 0h3m-31 1h1m1 0h3m1 0h1m1 0h5m1 0h1m7 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h5m1 0h1m2 0h1m2 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h2m1 0h1m2 0h1m2 0h4m1 0h2m-31 1h1m5 0h1m1 0h1m1 0h2m3 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m-31 1h7m3 0h1m2 0h2m7 0h6m3 0h1"/></svg><b>Webová obnova</b><br>prochmichal.github.io/<br>biotelemetrie</div>
+</div>
+
+<h2><span class="c">4</span>Ovládání dema</h2>
+<div class="ovladani">
+  <span><b>BTN1</b> nahoru / zpět</span>
+  <span><b>BTN2</b> dolů / další</span>
+  <span><b>dotyk plôšky</b> vybrat</span>
+  <span><b>BOOT</b> akce v aplikaci</span>
+</div>
+
+<footer>
+  <b>Bezpečnost:</b> EKG a EMG měř jen při napájení z baterie (notebook odpojený od nabíječky, powerbanka).
+  Deska je učební pomůcka, ne zdravotnický prostředek: tep, SpO2 i EKG jsou jen orientační.<br>
+  © 2026 prochmichal · Všechna práva vyhrazena, použití jen pro výuku.
+</footer>
+
+</div>
+</body>
+</html>
