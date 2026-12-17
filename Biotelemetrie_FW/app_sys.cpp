@@ -137,7 +137,7 @@ class SettingsApp : public App {
   const char *label(int i) {
     static const char *const L[N] = {"Jas LED", "Kontrast displeje", "Zvuky", "Vibrace", "Pípání tepu", "Citlivost dotyku",
                                      "Kalibrovat dotyk", "LED v menu", "Spořič displeje", "Sériový plotter",
-                                     "Vynulovat MPU6050", "Osa vlevo-vpravo", "Osa nahoru-dolů", "Obnovit výchozí"};
+                                     "Vynulovat MPU6050", "IMU horizontální", "IMU vertikální", "Obnovit výchozí"};
     return L[i];
   }
   void value(int i, char *b, size_t n) {
@@ -154,8 +154,8 @@ class SettingsApp : public App {
       case 8: if (cfg.saverMin) snprintf(b, n, "%u min", cfg.saverMin); else snprintf(b, n, "vyp"); break;
       case 9: snprintf(b, n, cfg.serialPlot ? "zap" : "vyp"); break;
       case 10: snprintf(b, n, imu.present ? "" : "chybí"); break;
-      case 11: snprintf(b, n, (cfg.tiltInvert & 2) ? "otočená" : "normální"); break;
-      case 12: snprintf(b, n, (cfg.tiltInvert & 4) ? "otočená" : "normální"); break;
+      case 11: snprintf(b, n, (cfg.tiltInvert & 2) ? "invert" : "normal"); break;    // vlevo-vpravo (roll)
+      case 12: snprintf(b, n, (cfg.tiltInvert & 4) ? "invert" : "normal"); break;    // nahoru-dolů (pitch)
       case 13: snprintf(b, n, confirmReset ? "znovu!" : ""); break;
     }
   }
@@ -177,11 +177,11 @@ class SettingsApp : public App {
       case 10: if (imu.present) { imuZero(); uiToast("Polož desku rovně...", 1600); } else uiToast("MPU6050 nenalezen"); break;
       case 11:
         cfg.tiltInvert = (cfg.tiltInvert & 6) ^ 2;
-        uiToast((cfg.tiltInvert & 2) ? "Vlevo-vpravo: otočeno" : "Vlevo-vpravo: normálně", 1400);
+        uiToast((cfg.tiltInvert & 2) ? "IMU horizontální: invert" : "IMU horizontální: normal", 1400);
         break;
       case 12:
         cfg.tiltInvert = (cfg.tiltInvert & 6) ^ 4;
-        uiToast((cfg.tiltInvert & 4) ? "Nahoru-dolů: otočeno" : "Nahoru-dolů: normálně", 1400);
+        uiToast((cfg.tiltInvert & 4) ? "IMU vertikální: invert" : "IMU vertikální: normal", 1400);
         break;
       case 13:
         if (!confirmReset) { confirmReset = true; return; }
@@ -205,7 +205,7 @@ public:
   bool onEvent(const Event &e) override {
     if (e.key == K_DOWN && (e.type == EV_PRESS || e.type == EV_REPEAT)) { sel = (sel + 1) % N; confirmReset = false; sfxClick(); return true; }
     if (e.key == K_ACT && e.type == EV_LONG) { sel = (sel + N - 1) % N; sfxClick(); return true; }
-    if ((e.key == K_OK && e.type == EV_PRESS) || (e.key == K_ACT && e.type == EV_SHORT)) { change(sel); hapticTick(); return true; }
+    if ((e.key == K_OK && e.type == EV_PRESS) || (e.key == K_ACT && e.type == EV_SHORT)) { change(sel); return true; }
     return false;
   }
   void update() override {

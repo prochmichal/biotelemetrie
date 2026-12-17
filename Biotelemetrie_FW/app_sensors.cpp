@@ -38,7 +38,7 @@ public:
     if (wiz) {
       if (e.key == K_UP && e.type == EV_PRESS) { wiz = 0; uiToast("Zrušeno"); return true; }
       if ((e.key == K_ACT && e.type == EV_SHORT) || (e.key == K_OK && e.type == EV_PRESS)) {
-        if (wiz == 1) { memcpy(wizM1, imu.amLp, sizeof(wizM1)); wiz = 2; sfxClick(); hapticTick(); }
+        if (wiz == 1) { memcpy(wizM1, imu.amLp, sizeof(wizM1)); wiz = 2; sfxClick(); }
         else if (imuSetOrientation(wizM1, imu.amLp)) { wiz = 0; uiToast("Orientace uložena"); sfxSuccess(); }
         else { uiToast("Nakloň víc (~30°)"); sfxError(); }
       }
@@ -71,9 +71,10 @@ public:
       if ((millis() - alarmMs) % 900 < 30) tonePlay(2600, 120, 80);
       return;
     }
-    // LED: "bublina" vodováhy podle náklonu doleva/doprava
-    float pos = clampf(2 - imu.roll / 10.0f, 0, 4);
-    bool level = fabsf(imu.roll) < 1.0f && fabsf(imu.pitch) < 1.0f;
+    // LED: kulička vodováhy podle náklonu doleva/doprava – jde na nižší stranu jako ve hrách
+    Tilt t = imuTilt();
+    float pos = clampf(2 + t.x / 10.0f, 0, 4);
+    bool level = fabsf(t.x) < 1.0f && fabsf(t.y) < 1.0f;
     for (int i = 0; i < LED_COUNT; i++) {
       float k = clampf(1 - fabsf(i - pos), 0, 1);
       ledBase[i] = rgbScale(level ? 0x00FF20 : 0xFFA000, k * 0.8f);
@@ -103,29 +104,34 @@ public:
     u8g2.drawCircle(CX, CY, 5);
     drawDottedH(CX - R, CX + R, CY);
     for (int y = CY - R; y <= CY + R; y += 2) u8g2.drawPixel(CX, y);
-    // bublina jde na "vyšší" stranu
-    float tx = clampf(-imu.roll / 20.0f, -1, 1) * (R - 6), ty = clampf(-imu.pitch / 20.0f, -1, 1) * (R - 6);
+    // kulička se kutálí na NIŽŠÍ stranu – stejně jako ve hrách (společná orientace imuTilt)
+    Tilt t = imuTilt();
+    float tx = clampf(t.x / 20.0f, -1, 1) * (R - 6), ty = clampf(t.y / 20.0f, -1, 1) * (R - 6);
     float d = sqrtf(tx * tx + ty * ty);
     if (d > R - 6) { tx *= (R - 6) / d; ty *= (R - 6) / d; }
     bx = approach(bx, tx, 0.08f);
     by = approach(by, ty, 0.08f);
     u8g2.drawDisc(CX + lroundf(bx), CY + lroundf(by), 4);
+    // popisek slovy, který okraj je níž – podle něj jde ověřit Nastavení -> IMU horizontální / IMU vertikální
     char b[16];
     u8g2.setFont(FONT_TINY);
-    u8g2.drawUTF8(62, 20, "doleva/doprava");
-    u8g2.drawUTF8(62, 39, "dopředu/dozadu");
+    u8g2.drawUTF8(62, 20, fabsf(t.x) < 1.0f ? "vlevo-vpravo rovně" : t.x > 0 ? "pravý okraj níž" : "levý okraj níž");
+    u8g2.drawUTF8(62, 39, fabsf(t.y) < 1.0f ? "nahoru-dolů rovně" : t.y > 0 ? "spodní okraj níž" : "horní okraj níž");
     u8g2.setFont(FONT_BOLD);
-    snprintf(b, sizeof(b), "%+.1f°", imu.roll);
+    snprintf(b, sizeof(b), "%.1f°", fabsf(t.x));
     u8g2.drawUTF8(62, 30, b);
-    snprintf(b, sizeof(b), "%+.1f°", imu.pitch);
+    snprintf(b, sizeof(b), "%.1f°", fabsf(t.y));
     u8g2.drawUTF8(62, 49, b);
-    bool level = fabsf(imu.roll) < 1.0f && fabsf(imu.pitch) < 1.0f;
+    bool level = fabsf(t.x) < 1.0f && fabsf(t.y) < 1.0f;
     if (level) chip(62, 54, "ROVNĚ", true);
     if (imu.calib) chip(62, 54, "nuluji...", false);
   }
 
   void drawCube3d() {
-    drawCube(40, 38, 15, imu.pitch * DEG_TO_RAD, imu.roll * DEG_TO_RAD, imu.yaw * DEG_TO_RAD);
+    // kostka se naklání jako deska (pohled shora): nižší okraj se vzdaluje, tečka přední stěny
+    // jde na nižší stranu – stejný směr jako kulička. drawCube kreslí s osou y dolů, proto -t.y.
+    Tilt t = imuTilt();
+    drawCube(40, 38, 15, -t.y * DEG_TO_RAD, t.x * DEG_TO_RAD, imu.yaw * DEG_TO_RAD);
     char b[20];
     u8g2.setFont(FONT_TINY);
     snprintf(b, sizeof(b), "X %+4.0f°", imu.pitch); u8g2.drawUTF8(84, 24, b);
@@ -290,7 +296,7 @@ public:
   bool onEvent(const Event &e) override {
     if (e.key == K_DOWN && e.type == EV_PRESS) { nextView(); return true; }
     if (e.key == K_ACT && e.type == EV_SHORT) { touchRecalibrate(); uiToast("Kalibrace - nedotýkej se"); return true; }
-    if (e.key == K_OK && e.type == EV_PRESS) { pressT = millis(); hapticTick(); return true; }
+    if (e.key == K_OK && e.type == EV_PRESS) { pressT = millis(); return true; }
     return false;
   }
   void update() override {

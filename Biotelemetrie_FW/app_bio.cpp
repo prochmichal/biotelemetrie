@@ -151,7 +151,7 @@ public:
       if (e.key == K_ACT && e.type == EV_SHORT) { cursor = (cursor + 1) % 15; sfxClick(); return true; }
       if (e.key == K_OK && e.type == EV_PRESS) {
         cfg.jmp[cursor / 3] ^= 1 << (cursor % 3);
-        bodeDirty = true; hapticTick(); sfxClick(); settingsSaveLater();
+        bodeDirty = true; sfxClick(); settingsSaveLater();
         return true;
       }
       return false;

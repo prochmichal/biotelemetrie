@@ -1,5 +1,5 @@
 // =====================================================================
-//  app_games.cpp – aplikace "Hry": seznam 10 her, úvodní karta s ovládáním,
+//  app_games.cpp – aplikace "Hry": seznam her, úvodní karta s ovládáním,
 //  pauza (BOOT), konec hry, rekordy a společné služby pro hry (games.h)
 // =====================================================================
 #include "apps.h"
@@ -9,13 +9,13 @@
 static Game *const GAMES[GAME_COUNT] = {
   &G_SKOKAN, &G_RING, &G_RALLYE, &G_MESTO, &G_VESMIR,
   &G_BLUDISTE, &G_KOSTKY, &G_PISTOLNIK, &G_SILAK, &G_BALON,
-  &G_TRPELIVKA, &G_CISNIK, &G_PRISTANI, &G_BOURAC, &G_HAD, &G_STEHOVAK,
+  &G_TRPELIVKA, &G_CISNIK, &G_PRISTANI, &G_BOURAC, &G_HAD, &G_STEHOVAK, &G_PRULET, &G_REAKCE,
 };
 static const uint8_t ORDER[GAME_COUNT] = {
-  0, 1, 2, 3, 4,            // akční: Skokan, Ring, Rallye, Velkoměsto, Vesmír
+  0, 16, 1, 2, 3, 4,        // akční: Skokan, Průlet, Ring, Rallye, Velkoměsto, Vesmír
   5, 10, 11, 12, 13, 14,    // náklon (MPU6050): Bludiště, Trpělivka, Číšník, Přistání, Bourač, Had
   15, 6,                    // logické: Stěhovák, Kostky
-  7, 8, 9,                  // biosignály: Pistolník, Silák, Balón
+  7, 17, 8, 9,              // biosignály: Pistolník, Reakce, Silák, Balón
 };
 static inline uint8_t gidAt(int pos) { return ORDER[((pos % GAME_COUNT) + GAME_COUNT) % GAME_COUNT]; }
 
@@ -29,18 +29,23 @@ static float playTime = 0;
 static bool overFlag = false, overRecord = false, fanfare = false;
 static uint32_t overMs = 0, overScore = 0, stateMs = 0;
 static const char *overTitle = nullptr;
-static float roll0 = 0, pitch0 = 0;
+static Tilt tilt0 = {0, 0};          // nulová poloha náklonu (imuTilt) při startu hry
 static uint32_t shakeUntil = 0;
 static uint8_t shakeAmp = 2;
 
 // ------------------------------------------------------------ služby pro hry
+// nový rekord? (rekord 0 = zatím žádný; u lowerBetter se počítá nejnižší skóre)
+static bool isBetter(uint32_t v, uint32_t best) {
+  if (gcur && gcur->lowerBetter()) return v > 0 && (best == 0 || v < best);
+  return v > best;
+}
 void gameOver(uint32_t score, const char *title) {
   if (overFlag || !gcur) return;
   overFlag = true;
   overScore = score;
   overTitle = title;
   overMs = millis();
-  overRecord = score > cfg.gameBest[gidAt(gsel)];
+  overRecord = isBetter(score, cfg.gameBest[gidAt(gsel)]);
   if (overRecord) { cfg.gameBest[gidAt(gsel)] = score; settingsSaveLater(); }
   fanfare = false;
   gs = GS_OVER;
@@ -48,7 +53,7 @@ void gameOver(uint32_t score, const char *title) {
 bool gameIsOver() { return overFlag; }
 void gameSaveProgress(uint32_t v) {
   uint8_t id = gidAt(gsel);
-  if (v > cfg.gameBest[id]) { cfg.gameBest[id] = v; settingsSaveLater(); }
+  if (isBetter(v, cfg.gameBest[id])) { cfg.gameBest[id] = v; settingsSaveLater(); }
 }
 uint32_t gameBest() { return cfg.gameBest[gidAt(gsel)]; }
 float gameTime() { return playTime; }
@@ -59,9 +64,9 @@ static float tiltNorm(float d, float maxDeg) {
   if (a <= 0) return 0;
   return clampf(copysignf(a, d) / maxDeg, -1, 1);
 }
-float gTiltX(float maxDeg) { return imu.present ? tiltNorm(imu.roll - roll0, maxDeg) : 0; }
-float gTiltY(float maxDeg) { return imu.present ? tiltNorm(imu.pitch - pitch0, maxDeg) : 0; }
-void gTiltZero() { roll0 = imu.roll; pitch0 = imu.pitch; }
+float gTiltX(float maxDeg) { return imu.present ? tiltNorm(imuTilt().x - tilt0.x, maxDeg) : 0; }
+float gTiltY(float maxDeg) { return imu.present ? tiltNorm(imuTilt().y - tilt0.y, maxDeg) : 0; }
+void gTiltZero() { tilt0 = imuTilt(); }
 
 float gEmg() { return sig.emgPct; }
 bool gEmgCalibrated() { return cfg.emgMax > cfg.emgRest + 1.0f; }
@@ -155,7 +160,6 @@ class GamesApp : public App {
     if (d > 0 && gsel < old) gpos -= GAME_COUNT;
     if (d < 0 && gsel > old) gpos += GAME_COUNT;
     sfxClick();
-    if (cfg.haptic) vibrate(12);
   }
 
 public:
@@ -166,6 +170,7 @@ public:
   uint8_t icon() const override { return IC_GAMES; }
   uint32_t accent() const override { return 0xFF8000; }
   bool allowSaver() const override { return gs == GS_LIST; }
+  bool touchHaptic() const override { return gs != GS_PLAY; }   // při hraní řídí vibrace hra sama
 
   void enter() override {
     gs = GS_LIST;
@@ -375,6 +380,7 @@ public:
 
   // ladicí konzole: rovnou spustit hru č. i (0..9)
   void debugStart(int i) {
+    if (i < 0 || i >= GAME_COUNT) return;
     gsel = 0;
     for (int p = 0; p < GAME_COUNT; p++) if (ORDER[p] == i) gsel = p;
     gpos = gsel;

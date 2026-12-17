@@ -63,9 +63,8 @@ void settingsDefaults() {
   // jednobodová kalibrace změnou měřítka R (kotva 110 % při R = 0): mediány tří přiložení prstu
   // 0,88 / 1,08 / 0,97 -> střed R0 = 0,976 odpovídá 98 % (rozptyl přiložení +-1 %)
   cfg.spo2K = 12.0f / 0.976f;
-  // modul GY-521 stojí v SV12 kolmo k desce: osa X modulu míří ven z desky
-  const float R[9] = {0, 1, 0,   0, 0, 1,   1, 0, 0};
-  memcpy(cfg.imuRot, R, sizeof(R));
+  imuDefaultRotation();             // modul GY-521 stojí v SV12 kolmo k desce (viz imu.cpp)
+  cfg.imuCfgVer = IMU_CFG_VER;
 }
 
 void settingsLoad() {
@@ -74,12 +73,21 @@ void settingsLoad() {
   settingsDefaults();
   Settings tmp = cfg;
   size_t len = prefs.getBytesLength("cfg");
+  bool loaded = false;
   if (len >= sizeof(uint32_t) && len <= sizeof(Settings) &&
       prefs.getBytes("cfg", &tmp, len) == len && tmp.magic == CFG_MAGIC) {
     cfg = tmp;
+    loaded = true;
+    // FW do 2.3 položku imuCfgVer neměl (uložená byla nulová výplň, nebo vůbec nic)
+    if (len < offsetof(Settings, imuCfgVer) + 1) cfg.imuCfgVer = 0;
   }
   if (!(cfg.spo2K > 3 && cfg.spo2K < 40)) cfg.spo2K = 12.0f / 0.976f;
   if (cfg.tiltInvert == 1) cfg.tiltInvert = 2 | 4;   // dřívější jeden přepínač otáčel obě osy
+  if (loaded && cfg.imuCfgVer != IMU_CFG_VER) {      // osy MPU uložené starším FW
+    imuMigrateSettings();
+    cfg.imuCfgVer = IMU_CFG_VER;
+    settingsSave();
+  }
 }
 void settingsSave() { prefs.putBytes("cfg", &cfg, sizeof(cfg)); saveDue = 0; }
 void settingsSaveLater() { saveDue = millis() + 1500; if (!saveDue) saveDue = 1; }
@@ -329,16 +337,17 @@ bool hapticActive() { return hapSeq != nullptr; }
 float hapticLevel() { return hapLvl; }
 uint8_t hapticSegment() { return hapI; }
 
+static uint16_t hapMs(uint16_t ms) { return ms >= 1000 ? ms : ms * HAPTIC_TIME_SCALE; }   // viz config.h
 void vibrate(uint16_t ms) {
-  hapBuf[0] = {255, 255, ms};
+  hapBuf[0] = {255, 255, hapMs(ms)};
   hapticPlay(hapBuf, 1);
 }
 void vibratePattern(uint8_t pulses, uint16_t onMs, uint16_t offMs) {
   if (pulses > 12) pulses = 12;
-  for (uint8_t i = 0; i < pulses; i++) { hapBuf[i * 2] = {255, 255, onMs}; hapBuf[i * 2 + 1] = {0, 0, offMs}; }
+  for (uint8_t i = 0; i < pulses; i++) { hapBuf[i * 2] = {255, 255, hapMs(onMs)}; hapBuf[i * 2 + 1] = {0, 0, offMs}; }
   hapticPlay(hapBuf, pulses * 2);
 }
-void hapticTick() { if (cfg.haptic) vibrate(28); }
+void hapticTick() { if (cfg.haptic && !hapticActive()) vibrate(28); }   // nepřeruší delší běžící vibraci
 
 static void vibroStep(uint32_t now) {
   float lvl = 0;

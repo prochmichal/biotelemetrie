@@ -47,14 +47,14 @@ struct Settings {
   uint8_t  ppgSwFilt;     // 0 vyp, 1 DP 5 Hz, 2 PP 0,5–5 Hz
   uint8_t  jmp[5];        // osazené jumpery PPG zesilovače (bitová maska 3 pozic)
   uint8_t  ecgFilter;     // 0 surový, 1 filtrovaný
-  uint8_t  gameCtl;       // ovládání hry Průlet
-  uint8_t  reactCtl;      // ovládání reakčního testu
+  uint8_t  gameCtl;       // ovládání hry Průlet (v aplikaci Hry)
+  uint8_t  reactCtl;      // (nepoužito – Reakční test zrušen, reakci měří Pistolník v Hrách)
   uint32_t ledColor;      // barva efektu "Barva"
   float    emgBase, emgRest, emgMax;   // kalibrace EMG
   float    accOff[3];     // nula akcelerometru [g]
   float    gyrOff[3];     // nula gyroskopu [°/s]
-  uint16_t best[4];       // rekordy hry Průlet podle ovládání
-  uint16_t bestReact[3];  // nejlepší reakční čas [ms]
+  uint16_t best[4];       // rekordy dřívější aplikace Průlet podle ovládání (převedou se do gameBest)
+  uint16_t bestReact[3];  // (nepoužito – dřívější Reakční test)
   uint8_t  serialPlot;    // posílat data do Arduino Serial Plotteru
   float    imuRot[9];     // matice: osy modulu -> osy desky (řádky = X, Y, Z desky)
   uint8_t  hapStrength;   // síla vibrací v aplikaci Haptika [%]
@@ -62,7 +62,9 @@ struct Settings {
   float    spo2K;         // kalibrace SpO2 = 110 - spo2K*R (nové položky vždy přidávat na konec)
   uint32_t gameBest[20];  // rekordy her v aplikaci Hry (index = id hry v games.h)
   uint8_t  tiltInvert;    // otočení os MPU6050: bit1 = osa vlevo-vpravo (X), bit2 = nahoru-dolů (Y); 1 = starší "obě"
+  uint8_t  imuCfgVer;     // verze uložení os MPU (IMU_CFG_VER); starší nastavení převede imuMigrateSettings()
 };
+#define IMU_CFG_VER 0xA1   // od FW po 2.3: nová výchozí orientace modulu, nula před invertováním os
 extern Settings cfg;
 void settingsLoad();
 void settingsDefaults();
@@ -259,6 +261,15 @@ void imuZero();
 void imuResetSteps();
 void imuDefaultRotation();
 bool imuSetOrientation(const float *flat, const float *tiltRight);   // průvodce orientací
+void imuMigrateSettings();   // převod nastavení os uloženého starším FW (volá settingsLoad)
+
+// Náklon desky [°] v souřadnicích displeje – JEDINÁ společná orientace os pro Pohyb, hry i LED.
+// Kladný směr = kam se po displeji skutálí kulička, tj. na nižší okraj desky:
+//   x > 0 = pravý okraj níž -> doprava,  y > 0 = spodní okraj níž (horní nahoru) -> dolů.
+// Už obsahuje matici modulu (cfg.imuRot) i Nastavení -> IMU horizontální / IMU vertikální.
+// Kdo kreslí náklon na displej nebo LED, bere ho odsud – pak jedno nastavení os platí všude.
+struct Tilt { float x, y; };
+Tilt imuTilt();
 
 // ============================ UI ============================
 // Klávesové značky v textu nápověd
@@ -334,6 +345,7 @@ public:
   virtual void draw() = 0;
   virtual bool onEvent(const Event &e) { return false; }  // true = zpracováno
   virtual bool allowSaver() const { return false; }
+  virtual bool touchHaptic() const { return true; }   // cvaknout vibrací při dotyku (screensEvent)
 };
 extern App *const APPS[];
 extern const uint8_t APP_COUNT;

@@ -23,7 +23,7 @@
 
 App *const APPS[] = {
   &A_PPG, &A_EKG, &A_EMG, &A_MOTION, &A_TOUCH, &A_SCOPE, &A_LOGIC,
-  &A_GAMES, &A_GAME, &A_REACT, &A_LIGHTS, &A_MUSIC, &A_HAPTIC, &A_TELE, &A_SETTINGS, &A_ABOUT,
+  &A_GAMES, &A_LIGHTS, &A_MUSIC, &A_HAPTIC, &A_TELE, &A_SETTINGS, &A_ABOUT,
 };
 const uint8_t APP_COUNT = sizeof(APPS) / sizeof(APPS[0]);
 
@@ -65,7 +65,7 @@ static void consoleStep() {
         gotoVal = gotoVal * 10 + (c - '0');
         if (++gotoDigits == 2) {
           gotoDigits = -1;
-          if (gotoGame) { if (gotoVal >= 1 && gotoVal <= 16) { appOpenIndex(appIndexOf(&A_GAMES)); gamesDebugStart(gotoVal - 1); } }
+          if (gotoGame) { if (gotoVal >= 1) { appOpenIndex(appIndexOf(&A_GAMES)); gamesDebugStart(gotoVal - 1); } }
           else if (gotoVal >= 1 && gotoVal <= APP_COUNT) appOpenIndex(gotoVal - 1);
         }
       } else gotoDigits = -1;

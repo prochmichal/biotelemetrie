@@ -32,6 +32,7 @@ public:
   virtual const char *ctl1() const = 0;
   virtual const char *ctl2() const { return ""; }
   virtual const char *unit() const { return ""; }  // jednotka skóre ("m", "Kč", "%"...)
+  virtual bool lowerBetter() const { return false; } // rekord = nejnižší skóre (např. reakční čas v ms)
   virtual uint32_t accent() const { return 0x40FF00; }
   virtual uint8_t needs() const { return 0; }
   // volitelná varianta (např. ovládání EMG / tlačítka) – na úvodní kartě mění BTN2
@@ -55,6 +56,7 @@ float gameTime();                        // sekundy od start()
 
 // náklon desky vůči poloze při startu hry: -1..1 (±maxDeg), mrtvá zóna 2°
 // gTiltX > 0 = pravý okraj dolů, gTiltY > 0 = horní okraj nahoru (míček se valí dolů po displeji)
+// – stejná orientace jako imuTilt() a vodováha v aplikaci Pohyb
 bool  gHasImu();
 float gTiltX(float maxDeg = 25);
 float gTiltY(float maxDeg = 25);
@@ -108,4 +110,6 @@ extern Game &G_PRISTANI;   // 13 přistání rakety (náklon = natočení, dotyk
 extern Game &G_BOURAC;     // 14 rozbíjení zdi pálkou řízenou náklonem
 extern Game &G_HAD;        // 15 had řízený náklonem
 extern Game &G_STEHOVAK;   // 16 posouvání beden na místa (logická, chůze náklonem)
-#define GAME_COUNT 16      // id = pořadí v tomto seznamu (rekordy cfg.gameBest[id]); pořadí v menu určuje ORDER v app_games.cpp
+extern Game &G_PRULET;     // 17 let mezi branami (dotyk / tlačítka / EMG / náklon), dřív samostatná aplikace
+extern Game &G_REAKCE;     // 18 reakční test, 5 pokusů (dotyk / tlačítko / EMG), dřív samostatná aplikace
+#define GAME_COUNT 18      // id = pořadí v tomto seznamu (rekordy cfg.gameBest[id]); pořadí v menu určuje ORDER v app_games.cpp

@@ -5,8 +5,13 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION   "2.0"
+#define FW_VERSION   "2.1"
 #define FW_DATE      __DATE__
+
+// ---------------- Haptika ----------------
+// Délky vibrací z vibrate()/vibratePattern() (tedy i gVibe a hapticTick) se násobí: za kratší
+// pulz se motorek nestihne roztočit – je slyšet, ale nejde cítit. Pulzy od 1 s se nenásobí.
+#define HAPTIC_TIME_SCALE 2
 
 // ---------------- Piny ----------------
 #define PIN_VIBRO      2   // BRR -> BSS138 (Q1) -> vibrační motorek

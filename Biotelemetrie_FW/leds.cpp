@@ -202,9 +202,10 @@ void ledEffectRender(uint8_t id, uint32_t tMs, float speed, uint32_t *out) {
       break;
     case 18: {  // Náklon – barva z náklonu desky (MPU6050)
       if (!imu.present) { for (int i = 0; i < LED_COUNT; i++) out[i] = hsv(t * 0.15f); break; }
-      float h = (imu.roll + 90) / 180.0f;
-      float v = clampf(0.25f + (imu.pitch + 45) / 90.0f, 0.1f, 1);
-      float pos = clampf((imu.roll + 30) / 60.0f, 0, 1) * (LED_COUNT - 1);
+      Tilt tl = imuTilt();         // světlo jde na nižší stranu jako kulička v Pohybu a ve hrách
+      float h = (tl.x + 90) / 180.0f;
+      float v = clampf(0.25f + (tl.y + 45) / 90.0f, 0.1f, 1);
+      float pos = clampf((tl.x + 30) / 60.0f, 0, 1) * (LED_COUNT - 1);
       for (int i = 0; i < LED_COUNT; i++) {
         float k = clampf(1.2f - fabsf(i - pos) * 0.55f, 0.15f, 1);
         out[i] = hsv(h, 1, v * k);

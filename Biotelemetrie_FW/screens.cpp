@@ -24,8 +24,7 @@ public:
     if (d < 0 && sel > old) pos += APP_COUNT;
     changedMs = millis();
     ledsAccent(APPS[sel]->accent());
-    sfxClick();
-    if (cfg.haptic) vibrate(14);
+    sfxClick();                    // tlačítka nevibrují (haptika jen na dotyk, viz screensEvent)
   }
   bool onEvent(const Event &e) override {
     if ((e.type == EV_PRESS || e.type == EV_REPEAT) && e.key == K_UP) { move(-1); return true; }
@@ -125,7 +124,6 @@ void appOpen(App *a) {
   inputSuppressHeld();
   a->enter();
   sfxOk();
-  hapticTick();
 }
 void appOpenIndex(uint8_t i) { if (i < APP_COUNT) { if (cur != &menuScr) appBack(); appOpen(APPS[i]); } }
 
@@ -196,7 +194,14 @@ void screensEvent(const Event &e) {
     if (e.type == EV_PRESS) { saverWake(); inputSuppressHeld(); }
     return;
   }
-  if (!cur->onEvent(e)) {
+  // Haptická odezva JEN na dotyk (plôška nemá mechanický cvak jako tlačítka); tlačítka nevibrují.
+  // Jen když dotyk obrazovka opravdu zpracovala (prst položený na PPG senzor kvůli měření necvakne)
+  // a obrazovka ji nevypnula (např. během hraní hry – hry mají vlastní vibrace).
+  App *a = cur;
+  bool hap = e.key == K_OK && e.type == EV_PRESS && a->touchHaptic();
+  bool handled = a->onEvent(e);
+  if (handled && hap) hapticTick();
+  if (!handled) {
     if (cur != &menuScr && e.key == K_UP && e.type == EV_PRESS) appBack();
   }
 }

@@ -67,9 +67,45 @@ bool imuBegin() {
   return true;
 }
 
-void imuDefaultRotation() {
-  const float R[9] = {0, 1, 0, 0, 0, 1, 1, 0, 0};
-  memcpy(cfg.imuRot, R, sizeof(R));
+// Výchozí orientace modulu GY-521 v SV12 (na všech deskách stejná, ověřeno na třech deskách 12/2026):
+// modul stojí kolmo k desce, osa X modulu míří nahoru (ven z desky), osa Y modulu doleva, osa Z
+// modulu ke spodnímu okraji. V konektoru je o ~8° opřený, takže při ležení desky ukazuje Z modulu
+// -0,14 g – sklon je započtený v matici, aby deska ležící rovně ukazovala 0°.
+// Řádky matice = osy desky (X doprava, Y k hornímu okraji, Z nahoru) vyjádřené v osách modulu.
+static const float IMU_LEAN_DEG = 8.0f;
+static void defaultRotation(float *R) {
+  const float c = cosf(IMU_LEAN_DEG * DEG_TO_RAD), s = sinf(IMU_LEAN_DEG * DEG_TO_RAD);
+  const float D[9] = {0, -1, 0,   -s, 0, -c,   c, 0, -s};
+  memcpy(R, D, sizeof(D));
+}
+void imuDefaultRotation() { defaultRotation(cfg.imuRot); }
+
+// Nová matice os modulu -> os desky: nula gyroskopu se přepočte do nových os,
+// nula akcelerometru se zruší (sklon modulu je teď v matici, stará nula by ho odečetla podruhé).
+static void setRotation(const float *Mn) {
+  const float *Mo = cfg.imuRot;
+  float gm[3];                                       // nula gyroskopu v osách modulu (Mo^T * g)
+  for (int j = 0; j < 3; j++) gm[j] = Mo[j] * cfg.gyrOff[0] + Mo[3 + j] * cfg.gyrOff[1] + Mo[6 + j] * cfg.gyrOff[2];
+  for (int i = 0; i < 3; i++) cfg.gyrOff[i] = Mn[i * 3] * gm[0] + Mn[i * 3 + 1] * gm[1] + Mn[i * 3 + 2] * gm[2];
+  for (int i = 0; i < 3; i++) cfg.accOff[i] = 0;
+  memcpy(cfg.imuRot, Mn, 9 * sizeof(float));
+  fusionInit = false;
+}
+
+// Převod nastavení uloženého FW do verze 2.3 (volá settingsLoad jednou, pak cfg.imuCfgVer = IMU_CFG_VER):
+//  1) nula (accOff/gyrOff) se dřív odečítala až PO invertování os -> převést na osy před invertováním,
+//  2) stará výchozí matice měla modul otočený o 180° (obě osy obráceně) a bez sklonu 8° -> nová výchozí;
+//     "invert" na deskách jen nahrazoval tuhle chybu, proto se vrací na "normal".
+void imuMigrateSettings() {
+  if (cfg.tiltInvert & 2) { cfg.accOff[0] = -cfg.accOff[0]; cfg.gyrOff[1] = -cfg.gyrOff[1]; }
+  if (cfg.tiltInvert & 4) { cfg.accOff[1] = -cfg.accOff[1]; cfg.gyrOff[0] = -cfg.gyrOff[0]; }
+  static const float OLD[9] = {0, 1, 0, 0, 0, 1, 1, 0, 0};
+  if (memcmp(cfg.imuRot, OLD, sizeof(OLD)) == 0) {
+    float R[9];
+    defaultRotation(R);
+    setRotation(R);
+    cfg.tiltInvert = 0;
+  }
 }
 
 // Průvodce orientací: m1 = deska leží rovně, m2 = deska nakloněná doprava (pravý okraj dolů).
@@ -84,13 +120,16 @@ bool imuSetOrientation(const float *m1, const float *m2) {
   if (np < 0.25f) return false;              // nakloněno příliš málo
   float X[3] = {-P[0] / np, -P[1] / np, -P[2] / np};
   float Y[3] = {Z[1] * X[2] - Z[2] * X[1], Z[2] * X[0] - Z[0] * X[2], Z[0] * X[1] - Z[1] * X[0]};
-  for (int i = 0; i < 3; i++) { cfg.imuRot[i] = X[i]; cfg.imuRot[3 + i] = Y[i]; cfg.imuRot[6 + i] = Z[i]; }
-  for (int i = 0; i < 3; i++) cfg.accOff[i] = 0;
+  float R[9];
+  for (int i = 0; i < 3; i++) { R[i] = X[i]; R[3 + i] = Y[i]; R[6 + i] = Z[i]; }
+  setRotation(R);
   cfg.tiltInvert = 0;              // matice z průvodce už orientaci modulu obsahuje
-  fusionInit = false;
   settingsSaveLater();
   return true;
 }
+
+// roll > 0 = pravý okraj dolů, pitch > 0 = horní okraj nahoru -> to je přesně směr kuličky na displeji
+Tilt imuTilt() { return {imu.roll, imu.pitch}; }
 
 void imuZero() { calN = 0; memset(calA, 0, sizeof(calA)); memset(calG, 0, sizeof(calG)); imu.calib = 1; }
 void imuResetSteps() { imu.steps = 0; imu.cadence = 0; }
@@ -108,12 +147,6 @@ static void processSample(const uint8_t *p) {
     A[i] = M[i * 3] * a[0] + M[i * 3 + 1] * a[1] + M[i * 3 + 2] * a[2];
     Gy[i] = M[i * 3] * g[0] + M[i * 3 + 1] * g[1] + M[i * 3 + 2] * g[2];
   }
-  // Nastavení -> Osa vlevo-vpravo / Osa nahoru-dolů: otočení os (modul bývá zasunutý různě)
-  static uint8_t lastInv = 0;
-  if (cfg.tiltInvert != lastInv) { lastInv = cfg.tiltInvert; fusionInit = false; }
-  if (cfg.tiltInvert & 2) { A[0] = -A[0]; Gy[1] = -Gy[1]; }    // osa vlevo-vpravo (roll)
-  if (cfg.tiltInvert & 4) { A[1] = -A[1]; Gy[0] = -Gy[0]; }    // osa nahoru-dolů (pitch)
-
   if (imu.calib) {                // nulování: deska leží v klidu naplocho
     for (int i = 0; i < 3; i++) { calA[i] += A[i]; calG[i] += Gy[i]; }
     if (++calN >= 150) {
@@ -125,6 +158,12 @@ static void processSample(const uint8_t *p) {
     }
   }
   for (int i = 0; i < 3; i++) { A[i] -= cfg.accOff[i]; Gy[i] -= cfg.gyrOff[i]; }
+  // Nastavení -> IMU horizontální / IMU vertikální (výchozí normal sedí na všech deskách).
+  // Až PO odečtení nuly: přepnutí os tak nerozbije uloženou nulu.
+  static uint8_t lastInv = 0;
+  if (cfg.tiltInvert != lastInv) { lastInv = cfg.tiltInvert; fusionInit = false; }
+  if (cfg.tiltInvert & 2) { A[0] = -A[0]; Gy[1] = -Gy[1]; }    // osa vlevo-vpravo (roll)
+  if (cfg.tiltInvert & 4) { A[1] = -A[1]; Gy[0] = -Gy[0]; }    // osa nahoru-dolů (pitch)
   imu.ax = A[0]; imu.ay = A[1]; imu.az = A[2];
   imu.gx = Gy[0]; imu.gy = Gy[1]; imu.gz = Gy[2];
   imu.amag = sqrtf(A[0] * A[0] + A[1] * A[1] + A[2] * A[2]);
