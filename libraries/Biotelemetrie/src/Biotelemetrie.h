@@ -92,6 +92,7 @@ constexpr uint8_t PPG_IR    = 14;   // D14 infračervená LED PPG
 constexpr uint8_t PPG_R     = 15;   // D15 červená LED PPG
 constexpr uint8_t BTN1      = 16;   // D16 horní tlačítko, stisk = LOW
 constexpr uint8_t BTN2      = 17;   // D17 dolní tlačítko, stisk = LOW
+constexpr uint8_t BTN_UP = BTN1, BTN_DOWN = BTN2;   // totéž srozumitelněji: horní a dolní tlačítko
 constexpr uint8_t BioTHRS   = 25;   // D25 DAC: práh komparátoru
 constexpr uint8_t BioINT    = 35;   // D35 výstup komparátoru, LOW = signál nad prahem
 constexpr uint8_t BioAmp    = 36;   // D36 signál EKG/EMG

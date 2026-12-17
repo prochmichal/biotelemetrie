@@ -383,23 +383,23 @@
 <circle cx="970.0" cy="220.0" r="4" fill="#1b1e23"/>
 <circle cx="750.0" cy="815.0" r="4" fill="#1b1e23"/>
 <circle cx="820.0" cy="815.0" r="4" fill="#1b1e23"/>
-<polygon points="170.0,140.0 85.0,140.0 76.0,150.0 85.0,160.0 170.0,160.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
-<text x="120.0" y="154.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">TOUCH · IO4</text>
+<polygon points="170.0,140.0 85.7,140.0 76.7,150.0 85.7,160.0 170.0,160.0" fill="#e3f6ee" stroke="#0f7a55" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="120.4" y="154.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#0f7a55">D4 FinTouch</text>
 <text x="263.0" y="190.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5b6470">měděná plôška kolem</text>
 <text x="263.0" y="204.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#5b6470">senzoru = detekce prstu</text>
 <text x="273.0" y="247.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1b1e23">D3</text>
 <text x="273.0" y="262.0" font-size="12" text-anchor="end" font-weight="normal" fill="#1b1e23">BPW34</text>
 <text x="287.0" y="290.0" font-size="11" text-anchor="end" font-weight="bold" fill="#5b6470">VGND_PPG</text>
-<polygon points="170.0,350.0 80.0,350.0 71.0,360.0 80.0,370.0 170.0,370.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
-<text x="117.5" y="364.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">PPG_R · IO15</text>
+<polygon points="170.0,350.0 94.1,350.0 85.1,360.0 94.1,370.0 170.0,370.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="124.6" y="364.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">D15 PPG R</text>
 <text x="203.0" y="387.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">R52</text>
 <text x="203.0" y="402.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">10 kΩ</text>
 <text x="240.0" y="333.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">R3</text>
 <text x="240.0" y="347.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1b1e23">330 Ω</text>
 <text x="327.0" y="377.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">D1</text>
 <text x="327.0" y="392.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">červená</text>
-<polygon points="170.0,450.0 75.6,450.0 66.6,460.0 75.6,470.0 170.0,470.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
-<text x="115.3" y="464.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">PPG_IR · IO14</text>
+<polygon points="170.0,450.0 89.8,450.0 80.8,460.0 89.8,470.0 170.0,470.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="122.4" y="464.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">D14 PPG IR</text>
 <text x="240.0" y="433.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#1b1e23">R4</text>
 <text x="240.0" y="447.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#1b1e23">330 Ω</text>
 <text x="327.0" y="477.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">D2</text>
@@ -471,8 +471,8 @@
 <text x="1308.0" y="852.0" font-size="12" text-anchor="start" font-weight="bold" fill="#1b1e23">C15</text>
 <text x="1308.0" y="867.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">150 nF</text>
 <text x="1120.0" y="915.0" font-size="15" text-anchor="end" font-weight="bold" fill="#c62828">DP</text>
-<polygon points="1320.0,680.0 1244.6,680.0 1235.6,690.0 1244.6,700.0 1320.0,700.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
-<text x="1274.8" y="694.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">PPG · IO39</text>
+<polygon points="1320.0,680.0 1256.6,680.0 1247.6,690.0 1256.6,700.0 1320.0,700.0" fill="#fdecea" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1280.8" y="694.3" font-size="12" text-anchor="middle" font-weight="bold" fill="#c62828">D39 PPG</text>
 <text x="1060.0" y="730.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">signál PPG jde do ESP32 (IO39)</text>
 <text x="1060.0" y="745.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470">a na propojku SV10 (komparátor)</text>
 <text x="1060.0" y="760.0" font-size="11" text-anchor="start" font-weight="normal" fill="#5b6470"></text>

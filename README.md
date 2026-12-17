@@ -36,7 +36,7 @@ knihovna pro vlastní programy, demonstrační firmware a dokumentace.
 
 | Na desce | V programu | Funkce |
 |---|---|---|
-| D16 BTN1 / D17 BTN2 | `BTN1` / `BTN2` | horní / dolní tlačítko (stisk = LOW) |
+| D16 BTN1 / D17 BTN2 | `BTN1` / `BTN2` (nebo `BTN_UP` / `BTN_DOWN`) | horní / dolní tlačítko (stisk = LOW) |
 | D4 FinTouch | `FinTouch` | dotyková plôška kolem PPG senzoru (`touchRead`) |
 | D2 Vibrator | `Vibrator` | vibrační motorek |
 | D13 PiezoBuzz | `PiezoBuzz` | piezo (`tone`) |

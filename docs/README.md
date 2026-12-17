@@ -42,10 +42,10 @@ Schéma je rozdělené na 7 listů podle funkčních bloků. Všechny listy najd
 
 ### Jak schéma číst
 
-- **Štítek** (třeba `PPG · IO39`) je spojení. Stejně pojmenované štítky jsou propojené, i když leží na
-  jiném listu. Číslo za tečkou říká, na který pin ESP32 signál vede.
-- Jak se signál jmenuje v programu, najdeš podle čísla GPIO v tabulce [Piny ESP32](#piny-esp32)
-  ve sloupci *V programu* – například štítek `PPG · IO39` je v programu `PPG`.
+- **Štítek** (třeba `D39 PPG`) je spojení. Stejně pojmenované štítky jsou propojené, i když leží na
+  jiném listu. Štítky jsou napsané **stejně jako popisky na desce**: `D39` je pin DevKitu (GPIO39)
+  a `PPG` je název, kterým pin voláš v programu (`analogReadMilliVolts(PPG)`, funguje i `D39`).
+- Všechny piny s jejich názvy jsou v tabulce [Piny ESP32](#piny-esp32).
 - **▽ VGND** je virtuální zem 1,65 V, tedy polovina napájení. Zesilovače mají jen 0 V a 3,3 V, proto se
   analogové signály „houpou“ kolem 1,65 V a mohou jít nahoru i dolů.
 - **Žlutý obdélník** na liště je propojka ve výchozí poloze.
@@ -71,8 +71,8 @@ stejný jako popisek na desce. Funguje i číslo z desky, třeba `D13`.
 | IO13 | D13 | `PiezoBuzz` | piezo P1 | výstup, PWM (tón) |
 | IO14 | D14 | `PPG_IR` | infračervená LED senzoru PPG (D2) | výstup |
 | IO15 | D15 | `PPG_R` | červená LED senzoru PPG (D1) | výstup |
-| IO16 | RX2 | `BTN1` | horní tlačítko | vstup, stisk = LOW |
-| IO17 | TX2 | `BTN2` | dolní tlačítko | vstup, stisk = LOW |
+| IO16 | RX2 | `BTN1`, `BTN_UP` | horní tlačítko | vstup, stisk = LOW |
+| IO17 | TX2 | `BTN2`, `BTN_DOWN` | dolní tlačítko | vstup, stisk = LOW |
 | IO18 | D18 | `CLK` | SV13 pin 5 (SPI CLK) | volný |
 | IO19 | D19 | `MISO` | SV13 pin 7 (SPI MISO) | volný |
 | IO21 | D21 | `SDA` | I2C data: OLED, MPU6050, SV12, SV13 | I2C |

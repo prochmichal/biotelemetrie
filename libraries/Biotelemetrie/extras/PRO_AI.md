@@ -21,10 +21,10 @@ Píšu program v **Arduino IDE** pro výukovou desku **Biotelemetrie**. Prosím 
 ## Piny (názvy z knihovny Biotelemetrie.h = popisky na desce)
 | Název v kódu | GPIO | Co to je | Jak používat |
 |---|---|---|---|
-| `BTN1`, `BTN2` | 16, 17 | horní a dolní tlačítko | `pinMode(BTN1, INPUT)`, stisk = `LOW` (pull-up je na desce) |
+| `BTN1`, `BTN2` (nebo `BTN_UP`, `BTN_DOWN`) | 16, 17 | horní a dolní tlačítko | `pinMode(BTN1, INPUT)`, stisk = `LOW` (pull-up je na desce) |
 | `BOOT` | 0 | tlačítko BOOT na DevKitu | stisk = `LOW`; podržení 10 s vrátí desku do dema |
 | `FinTouch` | 4 | dotyková plôška kolem PPG senzoru | `touchRead(FinTouch)`, s prstem hodnota klesne; v `setup()` nejdřív `touchSetCycles(0x4000, 0x0800)` – pak bez prstu ~120, s prstem o 10–40 % méně (bez toho jen ~30) |
-| `Vibrator` | 2 | vibrační motorek | `digitalWrite(Vibrator, HIGH)`; aby šel cítit, aspoň ~80 ms |
+| `Vibrator` | 2 | vibrační motorek (`LED_BUILTIN` na této desce není – GPIO2 je motorek) | `digitalWrite(Vibrator, HIGH)`; aby šel cítit, aspoň ~80 ms |
 | `PiezoBuzz` | 13 | piezo bzučák | `tone(PiezoBuzz, 880, 100)` |
 | `WS2812` | 27 | 5 RGB LED WS2812B (0 = vlevo … 4 = vpravo) | knihovna Adafruit NeoPixel |
 | `PPG` | 39 | signál PPG (pulz z prstu) | `analogReadMilliVolts(PPG)` nebo `ppg.signal()` |
@@ -94,5 +94,6 @@ Y nahoru po desce (k displeji), Z ven z desky** (deska leží na stole → z ≈
 ## Na co si dát pozor
 - Nepoužívej `delay()` delší než desítky ms, pokud program současně měří signál (vzorky by chyběly).
 - Tlačítka jsou aktivní v nule (`LOW` = stisk). GPIO34–39 jsou jen vstupy bez vnitřních pull-up.
-- Nepojmenovávej vlastní proměnné `heslo`, `sit` ani `ppg` (jsou v knihovně).
+- Nepojmenovávej vlastní proměnné ani konstanty stejně jako věci z knihovny: `heslo`, `sit`, `ppg`
+  a názvy pinů z tabulky výše (`BTN1`, `BTN_UP`, `PPG`, `Vibrator`…) – piny už jsou nadefinované, použij je rovnou.
 - Nemaž `#include <Biotelemetrie.h>` – bez něj nefunguje návrat do dema tlačítkem BOOT.

@@ -21,7 +21,8 @@ Program pro Arduino má vždy dvě části:
 - `loop()` – opakuje se **stále dokola**, dokud má deska proud.
 
 Knihovna `Biotelemetrie.h` pojmenovává piny tak, jak jsou popsané na desce: místo čísla 15 píšeš
-`PPG_R`, místo 16 `BTN1`. Kód je pak čitelnější a AI mu rozumí.
+`PPG_R`, místo 16 `BTN1`. Kód je pak čitelnější a AI mu rozumí. Tlačítka mají i srozumitelnější
+jména: `BTN_UP` (= `BTN1`, horní) a `BTN_DOWN` (= `BTN2`, dolní) – použij, co se ti líp čte.
 
 ## Krok za krokem
 

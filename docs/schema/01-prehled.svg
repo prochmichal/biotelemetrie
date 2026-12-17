@@ -59,7 +59,7 @@
 <text x="56.0" y="741.0" font-size="16" text-anchor="start" font-weight="bold" fill="#6d3fc0">Komparátor IC4C</text>
 <text x="426.0" y="739.0" font-size="11" text-anchor="end" font-weight="normal" fill="#5b6470">list 6</text>
 <text x="56.0" y="763.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">porovná PPG nebo EKG s prahem z DAC</text>
-<text x="56.0" y="780.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">signál nad prahem → IO35 = LOW,</text>
+<text x="56.0" y="780.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">signál nad prahem → D35 BioINT = LOW,</text>
 <text x="56.0" y="797.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">svítí LED D5</text>
 <rect x="56.0" y="852.0" width="94.1" height="19.0" rx="6" fill="#f6b73c" stroke="#9a5b00" stroke-width="1.2"/>
 <text x="103.0" y="865.5" font-size="11" text-anchor="middle" font-weight="bold" fill="#4a2c00">SV10 PPG/EKG</text>
@@ -94,9 +94,9 @@
 <rect x="960.0" y="680.0" width="400.0" height="200.0" rx="12" fill="#e0f6f9" stroke="#0b7285" stroke-width="2"/>
 <text x="976.0" y="706.0" font-size="16" text-anchor="start" font-weight="bold" fill="#0b7285">Rozšiřující konektory</text>
 <text x="1346.0" y="704.0" font-size="11" text-anchor="end" font-weight="normal" fill="#5b6470">list 7</text>
-<text x="976.0" y="728.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">SV11: 3V3, GND, IO33, IO34</text>
-<text x="976.0" y="745.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">SV13 (2×7): SPI IO5, 18, 19, 23,</text>
-<text x="976.0" y="762.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">I2C, DAC IO26, PWM IO32, IO12, IO33</text>
+<text x="976.0" y="728.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">SV11: 3V3, GND, DI/D33, AI/D34</text>
+<text x="976.0" y="745.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">SV13 (2×7): SPI D5, D18, D19, D23,</text>
+<text x="976.0" y="762.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">I2C, D26 DAC2, D32 touch9, D12, D33</text>
 <text x="976.0" y="779.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23"></text>
 <text x="976.0" y="796.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">napájení +3V3_SAFE (jištěné)</text>
 <polyline points="600.0,150.0 440.0,150.0" fill="none" stroke="#a15c00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -147,23 +147,23 @@
 <polygon points="960.0,840.0 949.0,834.5 949.0,845.5" fill="#0b7285" stroke="#0b7285" stroke-width="1" stroke-linejoin="round"/>
 <polygon points="800.0,840.0 811.0,834.5 811.0,845.5" fill="#0b7285" stroke="#0b7285" stroke-width="1" stroke-linejoin="round"/>
 <text x="454.0" y="144.0" font-size="12" text-anchor="start" font-weight="bold" fill="#a15c00">3V3</text>
-<text x="454.0" y="264.0" font-size="12" text-anchor="start" font-weight="bold" fill="#c62828">IO15 · LED R</text>
-<text x="454.0" y="299.0" font-size="12" text-anchor="start" font-weight="bold" fill="#c62828">IO14 · LED IR</text>
-<text x="586.0" y="339.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">IO4 · dotyk</text>
-<text x="586.0" y="389.0" font-size="12" text-anchor="end" font-weight="bold" fill="#c62828">IO39 · PPG</text>
-<text x="586.0" y="584.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1e5bb8">IO36 · BIO</text>
-<text x="454.0" y="764.0" font-size="12" text-anchor="start" font-weight="bold" fill="#6d3fc0">IO25 · práh (DAC)</text>
-<text x="586.0" y="814.0" font-size="12" text-anchor="end" font-weight="bold" fill="#6d3fc0">IO35 · BIO_INT</text>
-<text x="814.0" y="129.0" font-size="12" text-anchor="start" font-weight="bold" fill="#0f7a55">BTN1 · IO16</text>
-<text x="814.0" y="164.0" font-size="12" text-anchor="start" font-weight="bold" fill="#0f7a55">BTN2 · IO17</text>
-<text x="946.0" y="239.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">IO2 · VIBRO</text>
-<text x="946.0" y="324.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">IO13 · BUZZER</text>
-<text x="946.0" y="409.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">IO27 · LED</text>
-<text x="946.0" y="499.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">I2C · IO21 SDA, IO22 SCL</text>
+<text x="454.0" y="264.0" font-size="12" text-anchor="start" font-weight="bold" fill="#c62828">D15 PPG R</text>
+<text x="454.0" y="299.0" font-size="12" text-anchor="start" font-weight="bold" fill="#c62828">D14 PPG IR</text>
+<text x="586.0" y="339.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">D4 FinTouch</text>
+<text x="586.0" y="389.0" font-size="12" text-anchor="end" font-weight="bold" fill="#c62828">D39 PPG</text>
+<text x="586.0" y="584.0" font-size="12" text-anchor="end" font-weight="bold" fill="#1e5bb8">D36 BioAmp</text>
+<text x="454.0" y="764.0" font-size="12" text-anchor="start" font-weight="bold" fill="#6d3fc0">D25 BioTHRS</text>
+<text x="586.0" y="814.0" font-size="12" text-anchor="end" font-weight="bold" fill="#6d3fc0">D35 BioINT</text>
+<text x="814.0" y="129.0" font-size="12" text-anchor="start" font-weight="bold" fill="#0f7a55">D16 BTN1</text>
+<text x="814.0" y="164.0" font-size="12" text-anchor="start" font-weight="bold" fill="#0f7a55">D17 BTN2</text>
+<text x="946.0" y="239.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">D2 Vibrator</text>
+<text x="946.0" y="324.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">D13 PiezoBuzz</text>
+<text x="946.0" y="409.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0f7a55">D27 WS2812</text>
+<text x="946.0" y="499.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">I2C · D21 SDA, D22 SCL</text>
 <text x="946.0" y="599.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">I2C</text>
-<text x="814.0" y="634.0" font-size="12" text-anchor="start" font-weight="bold" fill="#0b7285">IO34 · INT</text>
-<text x="946.0" y="754.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">IO33, IO34</text>
-<text x="946.0" y="794.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">SPI, I2C, IO12</text>
-<text x="946.0" y="834.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">IO26 DAC, IO32 PWM</text>
+<text x="814.0" y="634.0" font-size="12" text-anchor="start" font-weight="bold" fill="#0b7285">D34 · INT</text>
+<text x="946.0" y="754.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">DI/D33, AI/D34</text>
+<text x="946.0" y="794.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">SPI, I2C, D12 touch5</text>
+<text x="946.0" y="834.0" font-size="12" text-anchor="end" font-weight="bold" fill="#0b7285">D26 DAC2, D32 touch9</text>
 <text x="40.0" y="935.0" font-size="12" text-anchor="start" font-weight="normal" fill="#1b1e23">Šipka ukazuje směr signálu (do ESP32 = vstup, z ESP32 = výstup). Žluté štítky = propojky (jumpery), kterými se mění zapojení. Čárkovaně: PPG a EKG vedou i do komparátoru (volí SV10).</text>
 </svg>
